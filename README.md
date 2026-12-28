@@ -1,0 +1,21 @@
+# Brain Rush
+
+A browser-based version of the Python Brain Rush game.
+
+## Run locally
+Open `index.html` in a browser.
+
+## Publish with GitHub Pages
+1. Create a public GitHub repository (for example, `brain-rush`).
+2. Add `index.html`, `style.css`, and `script.js` to the repository root.
+3. Commit and push the files.
+4. In GitHub: **Settings → Pages**.
+5. Under Build and deployment, choose **Deploy from a branch**, select `main` and `/(root)`, then Save.
+6. Your site will be available at `https://YOUR-USERNAME.github.io/brain-rush/`.
+
+## Notes
+- This is a JavaScript browser implementation for GitHub Pages; it does not run or connect to the Python program.
+- Statistics are saved in the current browser using localStorage.
+- Reaction Game timer: Easy 5 seconds, Normal 3 seconds, Hard 2 seconds per question.
+- Reaction answer tolerance: Easy ±5, Normal ±3, Hard ±2.
+- Division questions are generated with whole-number answers.

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101522">
+  <title>Brain Rush — Think Fast. Play Smart.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Brain Rush home" id="brandHome">
+        <span class="brand-mark">B<span>R</span></span>
+        <span class="brand-name">BRAIN<span>RUSH</span></span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-view="home">Home</button>
+        <button class="nav-link" data-view="stats">Statistics</button>
+      </nav>
+      <div class="top-right">
+        <span class="status-dot"></span><span class="status-label">READY TO PLAY</span>
+      </div>
+    </header>
+
+    <main>
+      <section id="homeView" class="view active">
+        <section class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> YOUR MIND. YOUR SPEED. YOUR GAME.</div>
+            <h1>Think fast.<br><span>Play smart.</span></h1>
+            <p class="hero-text">Challenge your focus, sharpen your instincts, and see how far your brain can go.</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" id="startPlaying">Start playing <span>↗</span></button>
+              <button class="btn btn-ghost" id="viewStatsHero">View your stats <span>→</span></button>
+            </div>
+            <div class="hero-footnote"><span class="tiny-pulse"></span> TWO GAME MODES <i></i> THREE DIFFICULTY LEVELS</div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+            <div class="hero-glow"></div>
+            <div class="brain-card">
+              <div class="brain-card-top"><span>NEURAL ACTIVITY</span><span class="live-pill">LIVE</span></div>
+              <div class="brain-symbol">✳</div>
+              <div class="brain-card-bottom"><span>FOCUS</span><strong>100<span>%</span></strong></div>
+              <div class="wave-bars"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+            </div>
+            <div class="float-chip chip-score"><span>✦</span><div><small>YOUR SCORE</small><strong id="heroScore">0</strong></div></div>
+            <div class="float-chip chip-streak"><span>⚡</span><div><small>BEST SCORE</small><strong id="heroBest">0</strong></div></div>
+            <div class="art-caption">LEVEL UP YOUR THINKING <span>✦</span></div>
+          </div>
+        </section>
+
+        <section class="section-heading">
+          <div><div class="eyebrow">CHOOSE YOUR CHALLENGE</div><h2>Pick your game mode<span>.</span></h2></div>
+          <span class="section-note">01 / 02</span>
+        </section>
+        <section class="game-grid">
+          <article class="game-card guess-card">
+            <div class="card-topline"><span class="mode-number">01</span><span class="mode-tag">LOGIC &amp; LUCK</span></div>
+            <div class="game-icon guess-icon">?</div>
+            <h3>Number Guess</h3>
+            <p>Find the hidden number before your chances run out. Trust your instincts and think strategically.</p>
+            <div class="card-meta"><span>◉ 5 attempts</span><span>✦ Up to 100 points</span></div>
+            <button class="card-button" data-start="guess">Play Number Guess <span>↗</span></button>
+          </article>
+          <article class="game-card reaction-card">
+            <div class="card-topline"><span class="mode-number">02</span><span class="mode-tag">SPEED &amp; ACCURACY</span></div>
+            <div class="game-icon reaction-icon">ϟ</div>
+            <h3>Reaction Game</h3>
+            <p>Race against the clock. Solve quick calculations and prove your mind can keep up.</p>
+            <div class="card-meta"><span>◷ Timed questions</span><span>✦ 2 points each</span></div>
+            <button class="card-button" data-start="reaction">Play Reaction Game <span>↗</span></button>
+          </article>
+        </section>
+        <div class="bottom-strip"><span>BUILT FOR CURIOUS MINDS</span><span>STAY SHARP <b>✳</b></span></div>
+      </section>
+
+      <section id="gameView" class="view">
+        <div class="game-header">
+          <button class="back-button" id="backHome">← <span>Back to home</span></button>
+          <div class="playing-label"><span class="status-dot"></span> GAME IN PROGRESS</div>
+        </div>
+        <div id="setupPanel" class="setup-panel">
+          <div class="eyebrow">READY WHEN YOU ARE</div>
+          <h2 id="setupTitle">Choose your challenge<span>.</span></h2>
+          <p id="setupDescription">Select a difficulty to get started.</p>
+          <div id="difficultyOptions" class="difficulty-options">
+            <button class="difficulty-option" data-difficulty="Easy"><span class="difficulty-icon">◌</span><strong>Easy</strong><small>Warm up your brain</small><span class="difficulty-detail" id="easyDetail">1–10</span></button>
+            <button class="difficulty-option" data-difficulty="Normal"><span class="difficulty-icon">◉</span><strong>Normal</strong><small>Find your rhythm</small><span class="difficulty-detail" id="normalDetail">1–50</span></button>
+            <button class="difficulty-option" data-difficulty="Hard"><span class="difficulty-icon">✳</span><strong>Hard</strong><small>Push your limits</small><span class="difficulty-detail" id="hardDetail">1–100</span></button>
+          </div>
+          <div id="operationPicker" class="operation-picker hidden">
+            <div class="picker-label">CHOOSE AN OPERATION</div>
+            <div class="operation-options">
+              <button data-operation="+">+</button><button data-operation="-">−</button><button data-operation="*">×</button><button data-operation="/">÷</button>
+            </div>
+          </div>
+          <p class="setup-hint" id="setupHint">You get 5 attempts to find the hidden number.</p>
+        </div>
+
+        <div id="playPanel" class="play-panel hidden">
+          <div class="play-topline">
+            <div><span class="mini-label">MODE</span><strong id="playMode">NUMBER GUESS</strong></div>
+            <div><span class="mini-label">DIFFICULTY</span><strong id="playDifficulty">EASY</strong></div>
+            <div><span class="mini-label">SCORE</span><strong id="playScore">0</strong></div>
+          </div>
+          <div id="guessGame" class="challenge-box hidden">
+            <div class="challenge-kicker">THE NUMBER IS OUT THERE</div>
+            <div class="big-question">Find the <span>hidden number.</span></div>
+            <p class="challenge-subtitle" id="guessRange">It's between 1 and 10.</p>
+            <div class="attempt-row"><span>YOUR ATTEMPTS</span><strong id="attemptCount">0 <small>/ 5</small></strong></div>
+            <div class="attempt-dots" id="attemptDots"><i></i><i></i><i></i><i></i><i></i></div>
+            <form id="guessForm" class="answer-form">
+              <input id="guessInput" type="number" inputmode="numeric" placeholder="Enter your guess" autocomplete="off" required>
+              <button class="btn btn-primary" type="submit">Guess <span>→</span></button>
+            </form>
+            <div class="feedback" id="guessFeedback" aria-live="polite">Make your first guess to begin.</div>
+          </div>
+          <div id="reactionGame" class="challenge-box hidden">
+            <div class="reaction-progress"><span id="questionProgress">QUESTION 01 / 05</span><span id="timerLabel">5.0 SEC</span></div>
+            <div class="timer-track"><div id="timerBar"></div></div>
+            <div class="challenge-kicker">TRUST YOUR FIRST INSTINCT</div>
+            <div class="math-question" id="mathQuestion">8 + 4 <span>= ?</span></div>
+            <p class="challenge-subtitle" id="reactionSubtitle">Answer before the timer runs out.</p>
+            <form id="answerForm" class="answer-form">
+              <input id="answerInput" type="number" inputmode="numeric" placeholder="Your answer" autocomplete="off" required>
+              <button class="btn btn-primary" type="submit">Submit <span>→</span></button>
+            </form>
+            <div class="feedback" id="answerFeedback" aria-live="polite">The clock is ticking. You got this.</div>
+          </div>
+        </div>
+
+        <div id="resultPanel" class="result-panel hidden">
+          <div class="result-mark" id="resultMark">✦</div>
+          <div class="eyebrow">CHALLENGE COMPLETE</div>
+          <h2 id="resultTitle">Nicely done<span>.</span></h2>
+          <p id="resultMessage">You showed up and gave it a go.</p>
+          <div class="result-stats">
+            <div><small>ROUND SCORE</small><strong id="roundScore">0</strong></div>
+            <div><small>CORRECT</small><strong id="roundCorrect">0</strong></div>
+            <div><small>INCORRECT</small><strong id="roundWrong">0</strong></div>
+          </div>
+          <div class="result-actions"><button class="btn btn-primary" id="playAgain">Play again <span>↻</span></button><button class="btn btn-ghost" id="resultHome">Back home <span>→</span></button></div>
+        </div>
+      </section>
+
+      <section id="statsView" class="view">
+        <div class="stats-heading"><div class="eyebrow">YOUR PERFORMANCE</div><h2>Every round makes you sharper<span>.</span></h2><p>Your progress, all in one place. Keep challenging yourself.</p></div>
+        <div class="stats-grid">
+          <div class="stat-card stat-highlight"><span class="stat-icon">✦</span><small>TOTAL SCORE</small><strong id="statScore">0</strong><span class="stat-caption">Points earned</span></div>
+          <div class="stat-card"><span class="stat-icon">🏆</span><small>BEST SCORE</small><strong id="statBest">0</strong><span class="stat-caption">Personal best</span></div>
+          <div class="stat-card"><span class="stat-icon">✓</span><small>WINS / CORRECT</small><strong id="statWins">0</strong><span class="stat-caption">Successful answers</span></div>
+          <div class="stat-card"><span class="stat-icon">↗</span><small>LOSSES / WRONG</small><strong id="statLosses">0</strong><span class="stat-caption">Missed answers</span></div>
+        </div>
+        <div class="stats-lower">
+          <div class="stat-wide-card">
+            <div class="wide-card-head"><div><div class="eyebrow">ACCURACY</div><h3>Your win rate</h3></div><strong id="winRate">0%</strong></div>
+            <div class="accuracy-track"><div id="accuracyBar"></div></div>
+            <div class="accuracy-foot"><span>Overall correct answers</span><span id="accuracyCount">0 / 0</span></div>
+          </div>
+          <div class="stat-wide-card">
+            <div class="eyebrow">NUMBER GUESS</div><h3>Guessing average</h3>
+            <div class="average-number" id="averageGuesses">—<small> guesses</small></div>
+            <p>Average attempts per completed round.</p>
+          </div>
+        </div>
+        <div class="stats-footer"><span>YOUR JOURNEY IS JUST GETTING STARTED.</span><button id="resetStats">Reset statistics ↻</button></div>
+      </section>
+    </main>
+    <footer class="footer"><span>© 2026 BRAIN RUSH</span><span>THINK CLEAR. MOVE QUICK. <b>✳</b></span></footer>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
