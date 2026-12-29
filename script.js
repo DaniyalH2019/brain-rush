@@ -23,6 +23,7 @@ let lastMode = "guess";
 let audioContext = null;
 let masterGain = null;
 let musicGain = null;
+let musicFilter = null;
 let musicTimer = null;
 let musicStep = 0;
 let musicMode = "";
@@ -39,7 +40,12 @@ function initAudio() {
     masterGain.connect(audioContext.destination);
     musicGain = audioContext.createGain();
     musicGain.gain.value = 0;
-    musicGain.connect(masterGain);
+    musicFilter = audioContext.createBiquadFilter();
+    musicFilter.type = "lowpass";
+    musicFilter.frequency.value = 520;
+    musicFilter.Q.value = 0.7;
+    musicGain.connect(musicFilter);
+    musicFilter.connect(masterGain);
   }
   if (audioContext.state === "suspended") audioContext.resume();
 }
@@ -78,30 +84,50 @@ function playMusicNote(frequency, duration, volume, type = "sine", delay = 0) {
 function startMusic(mode) {
   initAudio();
   if (!audioContext || !soundEnabled) return;
+  if (audioContext.state === "suspended") audioContext.resume();
   if (musicMode === mode && musicTimer) return;
+
   stopMusic();
   musicMode = mode;
   musicStep = 0;
-  const menuNotes = [261.63, 329.63, 392, 329.63, 293.66, 349.23, 440, 349.23];
-  const gameNotes = [392, 523.25, 659.25, 523.25, 440, 587.33, 698.46, 587.33, 349.23, 523.25, 659.25, 523.25, 392, 587.33, 783.99, 587.33];
+
+  // Original dark, cinematic electronic score:
+  // the menu is intentionally filtered and distant, while gameplay opens up.
+  const menuMelody = [55, 65.41, 73.42, 65.41, 49, 58.27, 65.41, 58.27];
+  const gameMelody = [110, 130.81, 146.83, 164.81, 146.83, 130.81, 98, 116.54,
+                      130.81, 146.83, 174.61, 196, 174.61, 146.83, 130.81, 116.54];
+  const menuBass = [41.20, 36.71, 32.70, 36.71];
+  const gameBass = [55, 55, 65.41, 55, 49, 49, 58.27, 49];
+
+  musicFilter.frequency.cancelScheduledValues(audioContext.currentTime);
+  musicFilter.frequency.setTargetAtTime(mode === "game" ? 6200 : 520, audioContext.currentTime, 0.55);
   musicGain.gain.cancelScheduledValues(audioContext.currentTime);
-  musicGain.gain.setTargetAtTime(mode === "game" ? 0.22 : 0.075, audioContext.currentTime, 0.45);
+  musicGain.gain.setTargetAtTime(mode === "game" ? 0.30 : 0.15, audioContext.currentTime, mode === "game" ? 0.22 : 0.8);
+
   const playStep = () => {
     if (!soundEnabled || !audioContext) return;
+    const step = musicStep;
     if (mode === "menu") {
-      const note = menuNotes[musicStep % menuNotes.length];
-      playMusicNote(note, 0.7, 0.22, "sine");
-      if (musicStep % 4 === 0) playMusicNote(note / 2, 0.95, 0.18, "triangle");
+      const note = menuMelody[step % menuMelody.length];
+      playMusicNote(note, 0.95, 0.16, "triangle");
+      playMusicNote(menuBass[Math.floor(step / 2) % menuBass.length], 1.15, 0.20, "sine");
+      if (step % 4 === 0) playMusicNote(note * 2, 0.7, 0.035, "sine");
     } else {
-      const note = gameNotes[musicStep % gameNotes.length];
-      playMusicNote(note, 0.16, 0.34, "sawtooth");
-      if (musicStep % 2 === 0) playMusicNote(note / 2, 0.2, 0.24, "triangle");
-      if (musicStep % 4 === 0) playMusicNote(95, 0.11, 0.3, "sine");
+      const note = gameMelody[step % gameMelody.length];
+      // Driving low pulse, tense repeating synth motif and rhythmic accents.
+      playMusicNote(gameBass[Math.floor(step / 2) % gameBass.length], 0.19, 0.30, "sawtooth");
+      playMusicNote(note * 2, 0.13, 0.105, "sawtooth");
+      if (step % 2 === 0) {
+        playMusicNote(82.41, 0.09, 0.20, "sine");
+        playMusicNote(note * 1.5, 0.11, 0.055, "triangle", 0.035);
+      }
+      if (step % 4 === 2) playMusicNote(196, 0.07, 0.075, "square");
     }
     musicStep++;
   };
+
   playStep();
-  musicTimer = setInterval(playStep, mode === "game" ? 210 : 520);
+  musicTimer = setInterval(playStep, mode === "game" ? 190 : 720);
 }
 function stopMusic() {
   if (musicTimer) clearInterval(musicTimer);
