@@ -81,53 +81,87 @@ function soundEffect(kind) {
 function playMusicNote(frequency, duration, volume, type = "sine", delay = 0) {
   tone(frequency, duration, type, volume, musicGain, delay);
 }
-function startMusic(mode) {
+function startMusic(mode, level = "Easy") {
   initAudio();
   if (!audioContext || !soundEnabled) return;
   if (audioContext.state === "suspended") audioContext.resume();
-  if (musicMode === mode && musicTimer) return;
+
+  // Keep the menu loop running whenever the player is outside an active round.
+  const trackId = mode === "game" ? `game-${level}` : "menu";
+  if (musicMode === trackId && musicTimer) return;
 
   stopMusic();
-  musicMode = mode;
+  musicMode = trackId;
   musicStep = 0;
 
-  // Original dark, cinematic electronic score:
-  // the menu is intentionally filtered and distant, while gameplay opens up.
-  const menuMelody = [55, 65.41, 73.42, 65.41, 49, 58.27, 65.41, 58.27];
-  const gameMelody = [110, 130.81, 146.83, 164.81, 146.83, 130.81, 98, 116.54,
-                      130.81, 146.83, 174.61, 196, 174.61, 146.83, 130.81, 116.54];
-  const menuBass = [41.20, 36.71, 32.70, 36.71];
-  const gameBass = [55, 55, 65.41, 55, 49, 49, 58.27, 49];
+  // Original retro arcade / 8-bit music. Each track uses a steady pulse.
+  const tracks = {
+    menu: {
+      tempo: 250,
+      melody: [659.25, 523.25, 587.33, 392, 440, 523.25, 392, 329.63],
+      bass: [130.81, 130.81, 98, 98, 110, 110, 82.41, 82.41],
+      volume: 0.095, filter: 1800, wave: "square", bassWave: "triangle",
+      beat: 2
+    },
+    Easy: {
+      tempo: 220,
+      melody: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46],
+      bass: [130.81, 130.81, 164.81, 164.81, 146.83, 146.83, 174.61, 174.61],
+      volume: 0.105, filter: 3000, wave: "square", bassWave: "triangle",
+      beat: 2
+    },
+    Normal: {
+      tempo: 175,
+      melody: [659.25, 783.99, 987.77, 783.99, 698.46, 880, 1046.5, 880,
+               587.33, 698.46, 880, 698.46, 523.25, 659.25, 783.99, 659.25],
+      bass: [110, 110, 146.83, 146.83, 123.47, 123.47, 164.81, 164.81],
+      volume: 0.12, filter: 4200, wave: "square", bassWave: "sawtooth",
+      beat: 2
+    },
+    Hard: {
+      tempo: 125,
+      melody: [1108.73, 987.77, 830.61, 987.77, 1244.51, 1108.73, 932.33, 830.61,
+               1108.73, 1318.51, 1108.73, 987.77, 830.61, 932.33, 1108.73, 987.77],
+      bass: [82.41, 82.41, 98, 98, 73.42, 73.42, 110, 110],
+      volume: 0.15, filter: 6200, wave: "sawtooth", bassWave: "sawtooth",
+      beat: 1
+    }
+  };
 
+  const track = mode === "menu" ? tracks.menu : tracks[level] || tracks.Easy;
   musicFilter.frequency.cancelScheduledValues(audioContext.currentTime);
-  musicFilter.frequency.setTargetAtTime(mode === "game" ? 6200 : 520, audioContext.currentTime, 0.55);
+  musicFilter.frequency.setTargetAtTime(track.filter, audioContext.currentTime, 0.18);
   musicGain.gain.cancelScheduledValues(audioContext.currentTime);
-  musicGain.gain.setTargetAtTime(mode === "game" ? 0.30 : 0.15, audioContext.currentTime, mode === "game" ? 0.22 : 0.8);
+  musicGain.gain.setTargetAtTime(mode === "menu" ? 0.105 : 0.19, audioContext.currentTime, 0.18);
 
   const playStep = () => {
     if (!soundEnabled || !audioContext) return;
     const step = musicStep;
-    if (mode === "menu") {
-      const note = menuMelody[step % menuMelody.length];
-      playMusicNote(note, 0.95, 0.16, "triangle");
-      playMusicNote(menuBass[Math.floor(step / 2) % menuBass.length], 1.15, 0.20, "sine");
-      if (step % 4 === 0) playMusicNote(note * 2, 0.7, 0.035, "sine");
-    } else {
-      const note = gameMelody[step % gameMelody.length];
-      // Driving low pulse, tense repeating synth motif and rhythmic accents.
-      playMusicNote(gameBass[Math.floor(step / 2) % gameBass.length], 0.19, 0.30, "sawtooth");
-      playMusicNote(note * 2, 0.13, 0.105, "sawtooth");
-      if (step % 2 === 0) {
-        playMusicNote(82.41, 0.09, 0.20, "sine");
-        playMusicNote(note * 1.5, 0.11, 0.055, "triangle", 0.035);
-      }
-      if (step % 4 === 2) playMusicNote(196, 0.07, 0.075, "square");
+    const note = track.melody[step % track.melody.length];
+    const bass = track.bass[Math.floor(step / 2) % track.bass.length];
+
+    // Short square-wave notes give the classic 8-bit arcade character.
+    playMusicNote(note, mode === "menu" ? 0.105 : 0.12, track.volume, track.wave);
+    if (step % 2 === 0) {
+      playMusicNote(bass, 0.19, track.volume * 1.15, track.bassWave);
+    }
+
+    // A compact kick-like pulse keeps the beat steady without overpowering it.
+    if (step % track.beat === 0) {
+      playMusicNote(mode === "game" && level === "Hard" ? 55 : 65.41,
+                    0.075, mode === "game" && level === "Hard" ? 0.16 : 0.095,
+                    "sine");
+    }
+
+    // Hard mode gets a sharper high-note accent for a more aggressive feel.
+    if (mode === "game" && level === "Hard" && step % 4 === 2) {
+      playMusicNote(note * 1.5, 0.065, 0.07, "square");
     }
     musicStep++;
   };
 
   playStep();
-  musicTimer = setInterval(playStep, mode === "game" ? 190 : 720);
+  musicTimer = setInterval(playStep, track.tempo);
 }
 function stopMusic() {
   if (musicTimer) clearInterval(musicTimer);
@@ -142,7 +176,7 @@ function setSoundEnabled(enabled) {
   button.setAttribute("aria-pressed", String(enabled));
   button.setAttribute("aria-label", enabled ? "Turn sound off" : "Turn sound on");
   if (!enabled) stopMusic();
-  else startMusic(currentMode && !$('playPanel').classList.contains('hidden') ? "game" : "menu");
+  else startMusic(currentMode && !$('playPanel').classList.contains('hidden') ? "game" : "menu", difficulty || "Easy");
 }
 
 function loadStats() {
@@ -201,7 +235,7 @@ function showSetup(mode) {
   setView("game");
 }
 function beginGuess(level) {
-  startMusic("game");
+  startMusic("game", level);
   soundEffect("start");
   difficulty = level;
   attempts = 0;
@@ -273,7 +307,7 @@ $("guessForm").addEventListener("submit", e => {
   saveStats();
 });
 function beginReaction(level, op) {
-  startMusic("game");
+  startMusic("game", level);
   soundEffect("start");
   difficulty = level; operation = op;
   questionTotal = { Easy: 5, Normal: 10, Hard: 15 }[level];
@@ -382,9 +416,14 @@ function showResult(mode, won) {
   renderHomeStats();
 }
 function returnHome() { stopTimer(); startMusic("menu"); setView("home"); $("resultPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("setupPanel").classList.remove("hidden"); }
-document.addEventListener("pointerdown", () => { if (!audioContext) startMusic("menu"); }, { once: true });
+document.addEventListener("pointerdown", () => {
+  if (!audioContext || !musicTimer) startMusic("menu");
+}, { once: true });
 $("soundToggle").addEventListener("click", () => setSoundEnabled(!soundEnabled));
-document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { setView(b.dataset.view); if (b.dataset.view === "home") startMusic("menu"); else startMusic("menu"); }));
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => {
+  setView(b.dataset.view);
+  if ($("playPanel").classList.contains("hidden")) startMusic("menu");
+}));
 document.querySelectorAll("[data-start]").forEach(b => b.addEventListener("click", () => showSetup(b.dataset.start)));
 $("startPlaying").addEventListener("click", () => showSetup("guess"));
 $("viewStatsHero").addEventListener("click", () => setView("stats"));
