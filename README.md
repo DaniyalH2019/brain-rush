@@ -20,3 +20,5 @@ Open `index.html` in a browser.
 - Reaction Game timer: Easy 5 seconds, Normal 3 seconds, Hard 3 seconds per question.
 - Reaction answer tolerance: Easy ±5, Normal ±3, Hard ±2.
 - Division questions are generated with whole-number answers.
+
+- Synthesized menu and gameplay background music, with correct, incorrect, countdown, game-start, and round-end sound effects. Sound can be toggled in the header. Audio starts after the first user interaction because browsers restrict autoplay.

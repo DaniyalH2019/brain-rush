@@ -19,6 +19,106 @@ let timerFrame = null;
 let toastTimer = null;
 let lastMode = "guess";
 
+// Browser-generated music and sound effects (no external audio files required).
+let audioContext = null;
+let masterGain = null;
+let musicGain = null;
+let musicTimer = null;
+let musicStep = 0;
+let musicMode = "";
+let soundEnabled = true;
+let lastCountdownSecond = null;
+
+function initAudio() {
+  if (!audioContext) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    audioContext = new AudioContextClass();
+    masterGain = audioContext.createGain();
+    masterGain.gain.value = 0.72;
+    masterGain.connect(audioContext.destination);
+    musicGain = audioContext.createGain();
+    musicGain.gain.value = 0;
+    musicGain.connect(masterGain);
+  }
+  if (audioContext.state === "suspended") audioContext.resume();
+}
+function tone(frequency, duration = 0.16, type = "sine", volume = 0.12, destination = masterGain, delay = 0) {
+  if (!soundEnabled || !audioContext || !destination) return;
+  const start = audioContext.currentTime + delay;
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, start);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(Math.max(0.001, volume), start + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  oscillator.connect(gain);
+  gain.connect(destination);
+  oscillator.start(start);
+  oscillator.stop(start + duration + 0.03);
+}
+function soundEffect(kind) {
+  if (!soundEnabled || !audioContext) return;
+  if (kind === "correct") {
+    tone(660, 0.13, "triangle", 0.18); tone(880, 0.2, "triangle", 0.16, masterGain, 0.11);
+  } else if (kind === "wrong") {
+    tone(220, 0.22, "sawtooth", 0.12); tone(165, 0.24, "sawtooth", 0.1, masterGain, 0.12);
+  } else if (kind === "tick") {
+    tone(1040, 0.055, "square", 0.055);
+  } else if (kind === "gameover") {
+    tone(523, 0.18, "triangle", 0.14); tone(392, 0.2, "triangle", 0.12, masterGain, 0.17); tone(262, 0.34, "triangle", 0.12, masterGain, 0.36);
+  } else if (kind === "start") {
+    tone(392, 0.12, "triangle", 0.13); tone(587, 0.14, "triangle", 0.14, masterGain, 0.1); tone(784, 0.2, "triangle", 0.15, masterGain, 0.21);
+  }
+}
+function playMusicNote(frequency, duration, volume, type = "sine", delay = 0) {
+  tone(frequency, duration, type, volume, musicGain, delay);
+}
+function startMusic(mode) {
+  initAudio();
+  if (!audioContext || !soundEnabled) return;
+  if (musicMode === mode && musicTimer) return;
+  stopMusic();
+  musicMode = mode;
+  musicStep = 0;
+  const menuNotes = [261.63, 329.63, 392, 329.63, 293.66, 349.23, 440, 349.23];
+  const gameNotes = [392, 523.25, 659.25, 523.25, 440, 587.33, 698.46, 587.33, 349.23, 523.25, 659.25, 523.25, 392, 587.33, 783.99, 587.33];
+  musicGain.gain.cancelScheduledValues(audioContext.currentTime);
+  musicGain.gain.setTargetAtTime(mode === "game" ? 0.22 : 0.075, audioContext.currentTime, 0.45);
+  const playStep = () => {
+    if (!soundEnabled || !audioContext) return;
+    if (mode === "menu") {
+      const note = menuNotes[musicStep % menuNotes.length];
+      playMusicNote(note, 0.7, 0.22, "sine");
+      if (musicStep % 4 === 0) playMusicNote(note / 2, 0.95, 0.18, "triangle");
+    } else {
+      const note = gameNotes[musicStep % gameNotes.length];
+      playMusicNote(note, 0.16, 0.34, "sawtooth");
+      if (musicStep % 2 === 0) playMusicNote(note / 2, 0.2, 0.24, "triangle");
+      if (musicStep % 4 === 0) playMusicNote(95, 0.11, 0.3, "sine");
+    }
+    musicStep++;
+  };
+  playStep();
+  musicTimer = setInterval(playStep, mode === "game" ? 210 : 520);
+}
+function stopMusic() {
+  if (musicTimer) clearInterval(musicTimer);
+  musicTimer = null;
+  musicMode = "";
+  if (musicGain && audioContext) musicGain.gain.setTargetAtTime(0, audioContext.currentTime, 0.2);
+}
+function setSoundEnabled(enabled) {
+  soundEnabled = enabled;
+  const button = $("soundToggle");
+  button.textContent = enabled ? "♫ SOUND ON" : "♫ SOUND OFF";
+  button.setAttribute("aria-pressed", String(enabled));
+  button.setAttribute("aria-label", enabled ? "Turn sound off" : "Turn sound on");
+  if (!enabled) stopMusic();
+  else startMusic(currentMode && !$('playPanel').classList.contains('hidden') ? "game" : "menu");
+}
+
 function loadStats() {
   try { return { ...freshStats(), ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}") }; }
   catch { return freshStats(); }
@@ -66,15 +166,17 @@ function showSetup(mode) {
   $("operationPicker").classList.toggle("hidden", mode !== "reaction");
   $("setupTitle").innerHTML = mode === "guess" ? 'Find the hidden number<span>.</span>' : 'How quick is your mind<span>?</span>';
   $("setupDescription").textContent = mode === "guess" ? "Choose your difficulty and try to crack the number." : "Choose a level, then pick an operation to start the clock.";
-  $("setupHint").textContent = mode === "guess" ? "You get 5 attempts. The harder the level, the wider the number range." : "Easy: 5 sec · Normal: 3 sec · Hard: 3 sec per question.";
-  $("easyDetail").textContent = mode === "guess" ? "1 – 10" : "5 questions · 1–10 · ±5";
-  $("normalDetail").textContent = mode === "guess" ? "1 – 50" : "10 questions · 1–35 · ±3";
-  $("hardDetail").textContent = mode === "guess" ? "1 – 100" : "15 questions · 1–75 · ±2";
+  $("setupHint").textContent = mode === "guess" ? "You get 5 attempts. The harder the level, the wider the number range." : "Easy: 3 sec · Normal: 5 sec · Hard: 8 sec per question.";
+  $("easyDetail").textContent = mode === "guess" ? "1 – 10" : "5 Q · 1–10 · 3 sec · ±5";
+  $("normalDetail").textContent = mode === "guess" ? "1 – 50" : "10 Q · 1–35 · 5 sec · ±3";
+  $("hardDetail").textContent = mode === "guess" ? "1 – 100" : "15 Q · 1–75 · 8 sec · ±2";
   document.querySelectorAll(".difficulty-option").forEach(b => b.classList.remove("selected"));
   document.querySelectorAll("[data-operation]").forEach(b => b.classList.remove("selected"));
   setView("game");
 }
 function beginGuess(level) {
+  startMusic("game");
+  soundEffect("start");
   difficulty = level;
   attempts = 0;
   roundScore = 0; roundCorrect = 0; roundWrong = 0;
@@ -102,6 +204,7 @@ function finishGuess(won) {
   $("guessInput").disabled = true;
   $("guessForm").querySelector("button").disabled = true;
   if (won) {
+    soundEffect("correct");
     const points = [100, 80, 60, 40, 20][attempts - 1] || 20;
     roundScore = points;
     roundCorrect = 1;
@@ -112,6 +215,7 @@ function finishGuess(won) {
     $("guessFeedback").textContent = `Correct! You found it in ${attempts} ${attempts === 1 ? "guess" : "guesses"}. +${points} points`;
     $("guessFeedback").className = "feedback good";
   } else {
+    soundEffect("wrong");
     roundWrong = 1;
     stats.losses++;
     stats.guessRounds.push(attempts);
@@ -134,6 +238,7 @@ $("guessForm").addEventListener("submit", e => {
   if (value === secretNumber) { finishGuess(true); }
   else if (attempts >= 5) { finishGuess(false); }
   else {
+    soundEffect("wrong");
     $("guessFeedback").textContent = value > secretNumber ? "Too high. Try a lower number." : "Too low. Try a higher number.";
     $("guessFeedback").className = "feedback bad";
     $("guessInput").value = "";
@@ -142,9 +247,11 @@ $("guessForm").addEventListener("submit", e => {
   saveStats();
 });
 function beginReaction(level, op) {
+  startMusic("game");
+  soundEffect("start");
   difficulty = level; operation = op;
   questionTotal = { Easy: 5, Normal: 10, Hard: 15 }[level];
-  timerDuration = { Easy: 5, Normal: 3, Hard: 3 }[level];
+  timerDuration = { Easy: 3, Normal: 5, Hard: 8 }[level];
   questionIndex = 0; roundScore = 0; roundCorrect = 0; roundWrong = 0;
   $("setupPanel").classList.add("hidden");
   $("playPanel").classList.remove("hidden");
@@ -183,12 +290,15 @@ function nextQuestion() {
 function startTimer() {
   timerStarted = performance.now();
   const totalMs = timerDuration * 1000;
+  lastCountdownSecond = null;
   function tick(now) {
     const elapsed = now - timerStarted;
     const remaining = Math.max(0, totalMs - elapsed);
     const seconds = remaining / 1000;
     $("timerLabel").textContent = `${seconds.toFixed(1)} SEC`;
     $("timerBar").style.width = `${remaining / totalMs * 100}%`;
+    const wholeSecond = Math.ceil(seconds);
+    if (wholeSecond <= 3 && wholeSecond > 0 && wholeSecond !== lastCountdownSecond) { soundEffect("tick"); lastCountdownSecond = wholeSecond; }
     if (remaining <= 0) { timerFrame = null; handleReactionAnswer(null, true); return; }
     timerFrame = requestAnimationFrame(tick);
   }
@@ -203,10 +313,12 @@ function handleReactionAnswer(value, timedOut = false) {
   const tolerance = { Easy: 5, Normal: 3, Hard: 2 }[difficulty];
   const correct = !timedOut && Math.abs(value - currentResult) <= tolerance;
   if (correct) {
+    soundEffect("correct");
     roundCorrect++; roundScore += 2; stats.wins++; stats.score += 2;
     $("answerFeedback").textContent = `Nice! Accepted answer: ${currentResult}. +2 points`;
     $("answerFeedback").className = "feedback good";
   } else {
+    soundEffect("wrong");
     roundWrong++; stats.losses++;
     $("answerFeedback").textContent = timedOut ? `Time's up! The answer was ${currentResult}.` : `Not quite. The answer was ${currentResult}.`;
     $("answerFeedback").className = "feedback bad";
@@ -224,6 +336,8 @@ $("answerForm").addEventListener("submit", e => {
 });
 function showResult(mode, won) {
   stopTimer();
+  soundEffect("gameover");
+  startMusic("menu");
   $("playPanel").classList.add("hidden");
   $("setupPanel").classList.add("hidden");
   $("resultPanel").classList.remove("hidden");
@@ -241,8 +355,10 @@ function showResult(mode, won) {
   $("resultMark").textContent = mode === "guess" ? (won ? "✓" : "↻") : "ϟ";
   renderHomeStats();
 }
-function returnHome() { stopTimer(); setView("home"); $("resultPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("setupPanel").classList.remove("hidden"); }
-document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+function returnHome() { stopTimer(); startMusic("menu"); setView("home"); $("resultPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("setupPanel").classList.remove("hidden"); }
+document.addEventListener("pointerdown", () => { if (!audioContext) startMusic("menu"); }, { once: true });
+$("soundToggle").addEventListener("click", () => setSoundEnabled(!soundEnabled));
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { setView(b.dataset.view); if (b.dataset.view === "home") startMusic("menu"); else startMusic("menu"); }));
 document.querySelectorAll("[data-start]").forEach(b => b.addEventListener("click", () => showSetup(b.dataset.start)));
 $("startPlaying").addEventListener("click", () => showSetup("guess"));
 $("viewStatsHero").addEventListener("click", () => setView("stats"));
@@ -255,7 +371,7 @@ document.querySelectorAll("[data-difficulty]").forEach(b => b.addEventListener("
   document.querySelectorAll("[data-difficulty]").forEach(x => x.classList.toggle("selected", x === b));
   if (currentMode === "guess") setTimeout(() => beginGuess(difficulty), 140);
   else {
-    $("setupHint").textContent = `Now choose an operation. ${difficulty}: ${{Easy:5,Normal:3,Hard:3}[difficulty]} seconds per question.`;
+    $("setupHint").textContent = `Now choose an operation. ${difficulty}: ${{Easy:3,Normal:5,Hard:8}[difficulty]} seconds per question.`;
   }
 }));
 document.querySelectorAll("[data-operation]").forEach(b => b.addEventListener("click", () => {
