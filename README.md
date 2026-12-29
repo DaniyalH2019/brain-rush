@@ -16,6 +16,7 @@ Open `index.html` in a browser.
 ## Notes
 - This is a JavaScript browser implementation for GitHub Pages; it does not run or connect to the Python program.
 - Statistics are saved in the current browser using localStorage.
-- Reaction Game timer: Easy 5 seconds, Normal 3 seconds, Hard 2 seconds per question.
+- Reaction Game number ranges: Easy 1–10, Normal 1–35, Hard 1–75.
+- Reaction Game timer: Easy 5 seconds, Normal 3 seconds, Hard 3 seconds per question.
 - Reaction answer tolerance: Easy ±5, Normal ±3, Hard ±2.
 - Division questions are generated with whole-number answers.

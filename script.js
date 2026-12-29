@@ -66,10 +66,10 @@ function showSetup(mode) {
   $("operationPicker").classList.toggle("hidden", mode !== "reaction");
   $("setupTitle").innerHTML = mode === "guess" ? 'Find the hidden number<span>.</span>' : 'How quick is your mind<span>?</span>';
   $("setupDescription").textContent = mode === "guess" ? "Choose your difficulty and try to crack the number." : "Choose a level, then pick an operation to start the clock.";
-  $("setupHint").textContent = mode === "guess" ? "You get 5 attempts. The harder the level, the wider the number range." : "Easy: 5 sec · Normal: 3 sec · Hard: 2 sec per question.";
-  $("easyDetail").textContent = mode === "guess" ? "1 – 10" : "5 questions · ±5";
-  $("normalDetail").textContent = mode === "guess" ? "1 – 50" : "10 questions · ±3";
-  $("hardDetail").textContent = mode === "guess" ? "1 – 100" : "15 questions · ±2";
+  $("setupHint").textContent = mode === "guess" ? "You get 5 attempts. The harder the level, the wider the number range." : "Easy: 5 sec · Normal: 3 sec · Hard: 3 sec per question.";
+  $("easyDetail").textContent = mode === "guess" ? "1 – 10" : "5 questions · 1–10 · ±5";
+  $("normalDetail").textContent = mode === "guess" ? "1 – 50" : "10 questions · 1–35 · ±3";
+  $("hardDetail").textContent = mode === "guess" ? "1 – 100" : "15 questions · 1–75 · ±2";
   document.querySelectorAll(".difficulty-option").forEach(b => b.classList.remove("selected"));
   document.querySelectorAll("[data-operation]").forEach(b => b.classList.remove("selected"));
   setView("game");
@@ -144,7 +144,7 @@ $("guessForm").addEventListener("submit", e => {
 function beginReaction(level, op) {
   difficulty = level; operation = op;
   questionTotal = { Easy: 5, Normal: 10, Hard: 15 }[level];
-  timerDuration = { Easy: 5, Normal: 3, Hard: 2 }[level];
+  timerDuration = { Easy: 5, Normal: 3, Hard: 3 }[level];
   questionIndex = 0; roundScore = 0; roundCorrect = 0; roundWrong = 0;
   $("setupPanel").classList.add("hidden");
   $("playPanel").classList.remove("hidden");
@@ -159,16 +159,17 @@ function nextQuestion() {
   stopTimer();
   if (questionIndex >= questionTotal) { showResult("reaction", true); return; }
   questionIndex++;
-  const a = Math.floor(Math.random() * 10) + 1;
-  let b = Math.floor(Math.random() * 10) + 1;
-  if (operation === "/") { const divisor = Math.floor(Math.random() * 10) + 1; const quotient = Math.floor(Math.random() * 10) + 1; b = divisor; currentResult = quotient; $("mathQuestion").innerHTML = `${quotient * divisor} ÷ ${divisor} <span>= ?</span>`; }
-  else {
-    if (operation === "+") currentResult = a + b;
-    if (operation === "-") currentResult = a - b;
-    if (operation === "*") currentResult = a * b;
-    const symbol = operation === "*" ? "×" : operation;
-    $("mathQuestion").innerHTML = `${a} ${symbol} ${b} <span>= ?</span>`;
-  }
+  const maxNumber = { Easy: 10, Normal: 35, Hard: 75 }[difficulty];
+  const a = Math.floor(Math.random() * maxNumber) + 1;
+  const b = Math.floor(Math.random() * maxNumber) + 1;
+
+  if (operation === "+") currentResult = a + b;
+  if (operation === "-") currentResult = a - b;
+  if (operation === "*") currentResult = a * b;
+  if (operation === "/") currentResult = Math.floor(a / b);
+
+  const symbol = operation === "*" ? "×" : operation === "/" ? "÷" : operation;
+  $("mathQuestion").innerHTML = `${a} ${symbol} ${b} <span>= ?</span>`;
   $("questionProgress").textContent = `QUESTION ${String(questionIndex).padStart(2,"0")} / ${String(questionTotal).padStart(2,"0")}`;
   $("reactionSubtitle").textContent = `Within ${timerDuration} seconds · ${difficulty} tolerance: ±${{Easy:5,Normal:3,Hard:2}[difficulty]}`;
   $("answerFeedback").textContent = "The clock is ticking. You got this.";
@@ -254,7 +255,7 @@ document.querySelectorAll("[data-difficulty]").forEach(b => b.addEventListener("
   document.querySelectorAll("[data-difficulty]").forEach(x => x.classList.toggle("selected", x === b));
   if (currentMode === "guess") setTimeout(() => beginGuess(difficulty), 140);
   else {
-    $("setupHint").textContent = `Now choose an operation. ${difficulty}: ${{Easy:5,Normal:3,Hard:2}[difficulty]} seconds per question.`;
+    $("setupHint").textContent = `Now choose an operation. ${difficulty}: ${{Easy:5,Normal:3,Hard:3}[difficulty]} seconds per question.`;
   }
 }));
 document.querySelectorAll("[data-operation]").forEach(b => b.addEventListener("click", () => {
