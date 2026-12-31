@@ -1,6 +1,6 @@
 # Brain Rush
 
-A browser-based version of the Python Brain Rush game.
+A browser-based version of the Python Brain Rush game with Number Guess, Reaction Game, and Questions Game (Demo).
 
 ## Run locally
 Open `index.html` in a browser.
@@ -14,6 +14,9 @@ Open `index.html` in a browser.
 6. Your site will be available at `https://YOUR-USERNAME.github.io/brain-rush/`.
 
 ## Notes
+- Questions Game (Demo): Easy 4 questions / 10 seconds each, Normal 6 questions / 10 seconds each, Hard 10 questions / 8 seconds each. Each correct answer earns 10 points; questions do not repeat within a round.
+- Questions Game uses accelerating timer beeps and separate timeout / victory sounds, without background music during the round.
+- Reaction Game keeps its answer field focused between questions to reduce mobile keyboard interruptions.
 - This is a JavaScript browser implementation for GitHub Pages; it does not run or connect to the Python program.
 - Statistics are saved in the current browser using localStorage.
 - Reaction Game number ranges: Easy 1–10, Normal 1–35, Hard 1–75.

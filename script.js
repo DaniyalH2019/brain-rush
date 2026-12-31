@@ -29,6 +29,14 @@ let musicStep = 0;
 let musicMode = "";
 let soundEnabled = true;
 let lastCountdownSecond = null;
+let reactionProcessing = false;
+let quizQuestionIndex = 0;
+let quizQuestionTotal = 0;
+let quizRoundQuestions = [];
+let quizTimerStarted = 0;
+let quizTimerFrame = null;
+let quizProcessing = false;
+let quizLastTickAt = 0;
 
 function initAudio() {
   if (!audioContext) {
@@ -76,6 +84,14 @@ function soundEffect(kind) {
     tone(523, 0.18, "triangle", 0.14); tone(392, 0.2, "triangle", 0.12, masterGain, 0.17); tone(262, 0.34, "triangle", 0.12, masterGain, 0.36);
   } else if (kind === "start") {
     tone(392, 0.12, "triangle", 0.13); tone(587, 0.14, "triangle", 0.14, masterGain, 0.1); tone(784, 0.2, "triangle", 0.15, masterGain, 0.21);
+  } else if (kind === "quizLose") {
+    tone(660, 0.16, "square", 0.16);
+    tone(494, 0.18, "square", 0.15, masterGain, 0.2);
+    tone(330, 0.28, "square", 0.16, masterGain, 0.43);
+  } else if (kind === "quizWin") {
+    tone(784, 0.13, "triangle", 0.16);
+    tone(1046.5, 0.16, "triangle", 0.17, masterGain, 0.12);
+    tone(1318.5, 0.25, "triangle", 0.18, masterGain, 0.26);
   }
 }
 function playMusicNote(frequency, duration, volume, type = "sine", delay = 0) {
@@ -176,7 +192,8 @@ function setSoundEnabled(enabled) {
   button.setAttribute("aria-pressed", String(enabled));
   button.setAttribute("aria-label", enabled ? "Turn sound off" : "Turn sound on");
   if (!enabled) stopMusic();
-  else startMusic(currentMode && !$('playPanel').classList.contains('hidden') ? "game" : "menu", difficulty || "Easy");
+  else if (currentMode === "quiz" && !$("playPanel").classList.contains("hidden")) stopMusic();
+  else startMusic(currentMode && !$("playPanel").classList.contains("hidden") ? "game" : "menu", difficulty || "Easy");
 }
 
 function loadStats() {
@@ -224,12 +241,12 @@ function showSetup(mode) {
   $("resultPanel").classList.add("hidden");
   $("difficultyOptions").classList.remove("hidden");
   $("operationPicker").classList.toggle("hidden", mode !== "reaction");
-  $("setupTitle").innerHTML = mode === "guess" ? 'Find the hidden number<span>.</span>' : 'How quick is your mind<span>?</span>';
-  $("setupDescription").textContent = mode === "guess" ? "Choose your difficulty and try to crack the number." : "Choose a level, then pick an operation to start the clock.";
-  $("setupHint").textContent = mode === "guess" ? "You get 5 attempts. The harder the level, the wider the number range." : "Easy: 3 sec · Normal: 5 sec · Hard: 8 sec per question.";
-  $("easyDetail").textContent = mode === "guess" ? "1 – 10" : "5 Q · 1–10 · 3 sec · ±5";
-  $("normalDetail").textContent = mode === "guess" ? "1 – 50" : "10 Q · 1–35 · 5 sec · ±3";
-  $("hardDetail").textContent = mode === "guess" ? "1 – 100" : "15 Q · 1–75 · 8 sec · ±2";
+  $("setupTitle").innerHTML = mode === "guess" ? 'Find the hidden number<span>.</span>' : mode === "quiz" ? 'Test your knowledge<span>.</span>' : 'How quick is your mind<span>?</span>';
+  $("setupDescription").textContent = mode === "guess" ? "Choose your difficulty and try to crack the number." : mode === "quiz" ? "Choose a level and answer each question before time runs out." : "Choose a level, then pick an operation to start the clock.";
+  $("setupHint").textContent = mode === "guess" ? "You get 5 attempts. The harder the level, the wider the number range." : mode === "quiz" ? "Each correct answer earns 10 points. Questions will not repeat in a round." : "Easy: 3 sec · Normal: 5 sec · Hard: 8 sec per question.";
+  $("easyDetail").textContent = mode === "guess" ? "1 – 10" : mode === "quiz" ? "4 Q · 10 sec · 10 pts" : "5 Q · 1–10 · 3 sec · ±5";
+  $("normalDetail").textContent = mode === "guess" ? "1 – 50" : mode === "quiz" ? "6 Q · 10 sec · 10 pts" : "10 Q · 1–35 · 5 sec · ±3";
+  $("hardDetail").textContent = mode === "guess" ? "1 – 100" : mode === "quiz" ? "10 Q · 8 sec · 10 pts" : "15 Q · 1–75 · 8 sec · ±2";
   document.querySelectorAll(".difficulty-option").forEach(b => b.classList.remove("selected"));
   document.querySelectorAll("[data-operation]").forEach(b => b.classList.remove("selected"));
   setView("game");
@@ -247,6 +264,7 @@ function beginGuess(level) {
   $("playPanel").classList.remove("hidden");
   $("guessGame").classList.remove("hidden");
   $("reactionGame").classList.add("hidden");
+  $("quizGame").classList.add("hidden");
   $("playMode").textContent = "NUMBER GUESS";
   $("playDifficulty").textContent = level.toUpperCase();
   $("playScore").textContent = stats.score;
@@ -317,6 +335,8 @@ function beginReaction(level, op) {
   $("playPanel").classList.remove("hidden");
   $("guessGame").classList.add("hidden");
   $("reactionGame").classList.remove("hidden");
+  $("quizGame").classList.add("hidden");
+  reactionProcessing = false;
   $("playMode").textContent = `REACTION · ${op === "*" ? "MULTIPLY" : op === "/" ? "DIVIDE" : op === "+" ? "ADD" : "SUBTRACT"}`;
   $("playDifficulty").textContent = level.toUpperCase();
   $("playScore").textContent = stats.score;
@@ -344,6 +364,7 @@ function nextQuestion() {
   $("answerInput").value = "";
   $("answerInput").disabled = false;
   $("answerForm").querySelector("button").disabled = false;
+  reactionProcessing = false;
   startTimer();
   $("answerInput").focus();
 }
@@ -366,9 +387,10 @@ function startTimer() {
 }
 function stopTimer() { if (timerFrame !== null) cancelAnimationFrame(timerFrame); timerFrame = null; }
 function handleReactionAnswer(value, timedOut = false) {
-  if ($("answerInput").disabled) return;
+  if (reactionProcessing) return;
+  reactionProcessing = true;
   stopTimer();
-  $("answerInput").disabled = true;
+  // Keep the input focused and enabled: mobile keyboards should remain open between questions.
   $("answerForm").querySelector("button").disabled = true;
   const tolerance = { Easy: 5, Normal: 3, Hard: 2 }[difficulty];
   const correct = !timedOut && Math.abs(value - currentResult) <= tolerance;
@@ -387,16 +409,143 @@ function handleReactionAnswer(value, timedOut = false) {
   $("playScore").textContent = stats.score;
   setTimeout(nextQuestion, 650);
 }
+$("answerForm").querySelector("button").addEventListener("pointerdown", e => e.preventDefault());
 $("answerForm").addEventListener("submit", e => {
   e.preventDefault();
-  if ($("answerInput").disabled) return;
+  if (reactionProcessing) return;
   const raw = $("answerInput").value.trim();
   if (raw === "" || !Number.isFinite(Number(raw))) { showToast("Enter your answer first."); return; }
   handleReactionAnswer(Number(raw), false);
 });
+const QUIZ_QUESTIONS = [
+  { question: "What is the highest peak in the world?", answer: "Everest" },
+  { question: "What is the capital of America?", answer: "Washington" },
+  { question: "What is the highest peak in Iran?", answer: "Damavand" },
+  { question: "How many days are in a year?", answer: "365" },
+  { question: "Which country is BMW from?", answer: "Germany" },
+  { question: "Which sport has 11 players on each team?", answer: "Soccer" },
+  { question: "Which sport is played in the water with two teams?", answer: "Water Polo" },
+  { question: "What is the capital of Iran?", answer: "Tehran" },
+  { question: "Which country is Apple from?", answer: "America" },
+  { question: "How many colors are on a standard traffic light?", answer: "3" }
+];
+function beginQuiz(level) {
+  stopMusic(); // Questions Game uses timer and result sounds only; no background music.
+  difficulty = level;
+  quizQuestionTotal = { Easy: 4, Normal: 6, Hard: 10 }[level];
+  timerDuration = level === "Hard" ? 8 : 10;
+  const shuffled = [...QUIZ_QUESTIONS];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  quizRoundQuestions = shuffled.slice(0, quizQuestionTotal);
+  quizQuestionIndex = 0;
+  quizProcessing = false;
+  roundScore = 0; roundCorrect = 0; roundWrong = 0;
+  $("setupPanel").classList.add("hidden");
+  $("playPanel").classList.remove("hidden");
+  $("guessGame").classList.add("hidden");
+  $("reactionGame").classList.add("hidden");
+  $("quizGame").classList.remove("hidden");
+  $("playMode").textContent = "QUESTIONS GAME (DEMO)";
+  $("playDifficulty").textContent = level.toUpperCase();
+  $("playScore").textContent = stats.score;
+  nextQuizQuestion();
+}
+function nextQuizQuestion() {
+  stopQuizTimer();
+  if (quizQuestionIndex >= quizQuestionTotal) {
+    const won = roundCorrect >= Math.ceil(quizQuestionTotal / 2);
+    if (won) soundEffect("quizWin");
+    showResult("quiz", won);
+    return;
+  }
+  quizProcessing = false;
+  const item = quizRoundQuestions[quizQuestionIndex];
+  quizQuestionIndex++;
+  $("quizProgress").textContent = `QUESTION ${String(quizQuestionIndex).padStart(2,"0")} / ${String(quizQuestionTotal).padStart(2,"0")}`;
+  $("quizTimerLabel").textContent = `${timerDuration.toFixed(1)} SEC`;
+  $("quizTimerBar").style.width = "100%";
+  $("quizQuestion").textContent = item.question;
+  $("quizSubtitle").textContent = `Answer within ${timerDuration} seconds · 10 points for a correct answer.`;
+  $("quizFeedback").textContent = "The clock is ticking. You got this.";
+  $("quizFeedback").className = "feedback";
+  $("quizInput").value = "";
+  $("quizInput").disabled = false;
+  $("quizForm").querySelector("button").disabled = false;
+  startQuizTimer();
+  $("quizInput").focus();
+}
+function startQuizTimer() {
+  quizTimerStarted = performance.now();
+  quizLastTickAt = 0;
+  const totalMs = timerDuration * 1000;
+  function tick(now) {
+    if (quizProcessing) return;
+    const remaining = Math.max(0, totalMs - (now - quizTimerStarted));
+    const seconds = remaining / 1000;
+    $("quizTimerLabel").textContent = `${seconds.toFixed(1)} SEC`;
+    $("quizTimerBar").style.width = `${remaining / totalMs * 100}%`;
+    if (remaining <= 0) {
+      quizTimerFrame = null;
+      handleQuizAnswer("", true);
+      return;
+    }
+    const interval = seconds > 6 ? 950 : seconds > 4 ? 650 : seconds > 2.5 ? 420 : seconds > 1.2 ? 260 : 135;
+    if (now - quizLastTickAt >= interval) {
+      const urgency = 1 - remaining / totalMs;
+      tone(620 + urgency * 760, 0.045, "square", 0.045 + urgency * 0.035);
+      quizLastTickAt = now;
+    }
+    quizTimerFrame = requestAnimationFrame(tick);
+  }
+  quizTimerFrame = requestAnimationFrame(tick);
+}
+function stopQuizTimer() {
+  if (quizTimerFrame !== null) cancelAnimationFrame(quizTimerFrame);
+  quizTimerFrame = null;
+}
+function handleQuizAnswer(value, timedOut = false) {
+  if (quizProcessing) return;
+  quizProcessing = true;
+  stopQuizTimer();
+  const current = quizRoundQuestions[quizQuestionIndex - 1];
+  const normalized = String(value).trim().toLowerCase();
+  const correct = !timedOut && normalized === current.answer.trim().toLowerCase();
+  $("quizForm").querySelector("button").disabled = true;
+  if (correct) {
+    roundCorrect++;
+    roundScore += 10;
+    stats.wins++;
+    stats.score += 10;
+    stats.bestScore = Math.max(stats.bestScore, roundScore);
+    $("quizFeedback").textContent = `Correct! +10 points`;
+    $("quizFeedback").className = "feedback good";
+  } else {
+    roundWrong++;
+    stats.losses++;
+    $("quizFeedback").textContent = timedOut ? `Time's up! The answer was ${current.answer}.` : `Not quite. The answer was ${current.answer}.`;
+    $("quizFeedback").className = "feedback bad";
+  }
+  saveStats();
+  $("playScore").textContent = stats.score;
+  if (timedOut) soundEffect("quizLose");
+  setTimeout(nextQuizQuestion, 600);
+}
+$("quizForm").querySelector("button").addEventListener("pointerdown", e => e.preventDefault());
+$("quizForm").addEventListener("submit", e => {
+  e.preventDefault();
+  if (quizProcessing) return;
+  const raw = $("quizInput").value;
+  if (!raw.trim()) { showToast("Enter your answer first."); return; }
+  handleQuizAnswer(raw, false);
+});
+
 function showResult(mode, won) {
   stopTimer();
-  soundEffect("gameover");
+  stopQuizTimer();
+  if (mode !== "quiz") soundEffect("gameover");
   startMusic("menu");
   $("playPanel").classList.add("hidden");
   $("setupPanel").classList.add("hidden");
@@ -407,15 +556,19 @@ function showResult(mode, won) {
   if (mode === "guess") {
     $("resultTitle").innerHTML = won ? 'Number cracked<span>!</span>' : 'Keep practicing<span>.</span>';
     $("resultMessage").textContent = won ? `You found the hidden number in ${attempts} ${attempts === 1 ? "attempt" : "attempts"}. Great focus.` : `The number was ${secretNumber}. Every round is a chance to improve.`;
-  } else {
+  } else if (mode === "reaction") {
     const pct = Math.round(roundCorrect / questionTotal * 100);
     $("resultTitle").innerHTML = pct >= 80 ? 'Mind on fire<span>!</span>' : pct >= 50 ? 'Well played<span>.</span>' : 'Keep pushing<span>.</span>';
     $("resultMessage").textContent = `You answered ${roundCorrect} out of ${questionTotal} questions correctly (${pct}% accuracy).`;
+  } else {
+    const pct = Math.round(roundCorrect / quizQuestionTotal * 100);
+    $("resultTitle").innerHTML = won ? 'Quiz mastered<span>!</span>' : pct >= 50 ? 'Well played<span>.</span>' : 'Keep learning<span>.</span>';
+    $("resultMessage").textContent = `You answered ${roundCorrect} out of ${quizQuestionTotal} questions correctly (${pct}% accuracy). Each correct answer earned 10 points.`;
   }
-  $("resultMark").textContent = mode === "guess" ? (won ? "✓" : "↻") : "ϟ";
+  $("resultMark").textContent = mode === "guess" ? (won ? "✓" : "↻") : mode === "quiz" ? (won ? "✦" : "×") : "ϟ";
   renderHomeStats();
 }
-function returnHome() { stopTimer(); startMusic("menu"); setView("home"); $("resultPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("setupPanel").classList.remove("hidden"); }
+function returnHome() { stopTimer(); stopQuizTimer(); startMusic("menu"); setView("home"); $("resultPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("setupPanel").classList.remove("hidden"); }
 document.addEventListener("pointerdown", () => {
   if (!audioContext || !musicTimer) startMusic("menu");
 }, { once: true });
@@ -435,6 +588,7 @@ document.querySelectorAll("[data-difficulty]").forEach(b => b.addEventListener("
   difficulty = b.dataset.difficulty;
   document.querySelectorAll("[data-difficulty]").forEach(x => x.classList.toggle("selected", x === b));
   if (currentMode === "guess") setTimeout(() => beginGuess(difficulty), 140);
+  else if (currentMode === "quiz") setTimeout(() => beginQuiz(difficulty), 140);
   else {
     $("setupHint").textContent = `Now choose an operation. ${difficulty}: ${{Easy:3,Normal:5,Hard:8}[difficulty]} seconds per question.`;
   }
