@@ -188,9 +188,9 @@ function stopMusic() {
 function setSoundEnabled(enabled) {
   soundEnabled = enabled;
   const button = $("soundToggle");
-  button.textContent = enabled ? "♫ SOUND ON" : "♫ SOUND OFF";
+  button.textContent = enabled ? "♫ صدا روشن" : "♫ صدا خاموش";
   button.setAttribute("aria-pressed", String(enabled));
-  button.setAttribute("aria-label", enabled ? "Turn sound off" : "Turn sound on");
+  button.setAttribute("aria-label", enabled ? "خاموش کردن صدا" : "روشن کردن صدا");
   if (!enabled) stopMusic();
   else if (currentMode === "quiz" && !$("playPanel").classList.contains("hidden")) stopMusic();
   else startMusic(currentMode && !$("playPanel").classList.contains("hidden") ? "game" : "menu", difficulty || "Easy");
@@ -230,7 +230,7 @@ function renderStats() {
   $("accuracyBar").style.width = rate + "%";
   $("accuracyCount").textContent = `${stats.wins} / ${total}`;
   const avg = stats.guessRounds.length ? stats.guessRounds.reduce((a,b) => a+b,0) / stats.guessRounds.length : null;
-  $("averageGuesses").innerHTML = avg === null ? "—<small> guesses</small>" : `${avg.toFixed(1)}<small> guesses</small>`;
+  $("averageGuesses").innerHTML = avg === null ? "—<small> حدس</small>" : `${avg.toFixed(1)}<small> حدس</small>`;
 }
 function showSetup(mode) {
   stopTimer();
@@ -241,12 +241,12 @@ function showSetup(mode) {
   $("resultPanel").classList.add("hidden");
   $("difficultyOptions").classList.remove("hidden");
   $("operationPicker").classList.toggle("hidden", mode !== "reaction");
-  $("setupTitle").innerHTML = mode === "guess" ? 'Find the hidden number<span>.</span>' : mode === "quiz" ? 'Test your knowledge<span>.</span>' : 'How quick is your mind<span>?</span>';
-  $("setupDescription").textContent = mode === "guess" ? "Choose your difficulty and try to crack the number." : mode === "quiz" ? "Choose a level and answer each question before time runs out." : "Choose a level, then pick an operation to start the clock.";
-  $("setupHint").textContent = mode === "guess" ? "You get 5 attempts. The harder the level, the wider the number range." : mode === "quiz" ? "Each correct answer earns 10 points. Questions will not repeat in a round." : "Easy: 3 sec · Normal: 5 sec · Hard: 8 sec per question.";
-  $("easyDetail").textContent = mode === "guess" ? "1 – 10" : mode === "quiz" ? "4 Q · 10 sec · 10 pts" : "5 Q · 1–10 · 3 sec · ±5";
-  $("normalDetail").textContent = mode === "guess" ? "1 – 50" : mode === "quiz" ? "6 Q · 10 sec · 10 pts" : "10 Q · 1–35 · 5 sec · ±3";
-  $("hardDetail").textContent = mode === "guess" ? "1 – 100" : mode === "quiz" ? "10 Q · 8 sec · 10 pts" : "15 Q · 1–75 · 8 sec · ±2";
+  $("setupTitle").innerHTML = mode === "guess" ? 'عدد پنهان را پیدا کن<span>.</span>' : mode === "quiz" ? 'دانشت را امتحان کن<span>.</span>' : 'سرعت ذهنت چقدر است<span>؟</span>';
+  $("setupDescription").textContent = mode === "guess" ? "سطح دشواری را انتخاب کن و عدد را پیدا کن." : mode === "quiz" ? "یک سطح انتخاب کن و قبل از پایان زمان به سؤال‌ها پاسخ بده." : "یک سطح انتخاب کن، سپس برای شروع زمان‌سنج یک عملگر انتخاب کن.";
+  $("setupHint").textContent = mode === "guess" ? "۵ فرصت داری. هرچه سطح سخت‌تر باشد، بازه اعداد بزرگ‌تر است." : mode === "quiz" ? "هر پاسخ درست ۱۰ امتیاز دارد. سؤال‌ها در هر دور تکرار نمی‌شوند." : "آسان: ۳ ثانیه · متوسط: ۵ ثانیه · سخت: ۸ ثانیه برای هر سؤال.";
+  $("easyDetail").textContent = mode === "guess" ? "1 – 10" : mode === "quiz" ? "۴ سؤال · ۱۰ ثانیه · ۱۰ امتیاز" : "۵ سؤال · ۱ تا ۱۰ · ۳ ثانیه · ±۵";
+  $("normalDetail").textContent = mode === "guess" ? "1 – 50" : mode === "quiz" ? "۶ سؤال · ۱۰ ثانیه · ۱۰ امتیاز" : "۱۰ سؤال · ۱ تا ۳۵ · ۵ ثانیه · ±۳";
+  $("hardDetail").textContent = mode === "guess" ? "1 – 100" : mode === "quiz" ? "۱۰ سؤال · ۸ ثانیه · ۱۰ امتیاز" : "۱۵ سؤال · ۱ تا ۷۵ · ۸ ثانیه · ±۲";
   document.querySelectorAll(".difficulty-option").forEach(b => b.classList.remove("selected"));
   document.querySelectorAll("[data-operation]").forEach(b => b.classList.remove("selected"));
   setView("game");
@@ -265,13 +265,13 @@ function beginGuess(level) {
   $("guessGame").classList.remove("hidden");
   $("reactionGame").classList.add("hidden");
   $("quizGame").classList.add("hidden");
-  $("playMode").textContent = "NUMBER GUESS";
-  $("playDifficulty").textContent = level.toUpperCase();
+  $("playMode").textContent = "حدس عدد";
+  $("playDifficulty").textContent = ({Easy:"آسان",Normal:"متوسط",Hard:"سخت"}[level] || level);
   $("playScore").textContent = stats.score;
-  $("guessRange").textContent = `It's between 1 and ${max}.`;
+  $("guessRange").textContent = `عدد بین ۱ و ${max} است.`;
   $("attemptCount").innerHTML = '0 <small>/ 5</small>';
   $("attemptDots").querySelectorAll("i").forEach(i => i.classList.remove("used"));
-  $("guessFeedback").textContent = "Make your first guess to begin.";
+  $("guessFeedback").textContent = "برای شروع، اولین حدست را وارد کن.";
   $("guessFeedback").className = "feedback";
   $("guessInput").value = "";
   $("guessInput").disabled = false;
@@ -290,14 +290,14 @@ function finishGuess(won) {
     stats.score += points;
     stats.bestScore = Math.max(stats.bestScore, points);
     stats.guessRounds.push(attempts);
-    $("guessFeedback").textContent = `Correct! You found it in ${attempts} ${attempts === 1 ? "guess" : "guesses"}. +${points} points`;
+    $("guessFeedback").textContent = `آفرین! عدد را با ${attempts} حدس پیدا کردی. +${points} امتیاز`;
     $("guessFeedback").className = "feedback good";
   } else {
     soundEffect("wrong");
     roundWrong = 1;
     stats.losses++;
     stats.guessRounds.push(attempts);
-    $("guessFeedback").textContent = `Out of attempts. The hidden number was ${secretNumber}.`;
+    $("guessFeedback").textContent = `فرصت‌ها تمام شد. عدد پنهان ${secretNumber} بود.`;
     $("guessFeedback").className = "feedback bad";
   }
   saveStats();
@@ -308,7 +308,7 @@ $("guessForm").addEventListener("submit", e => {
   e.preventDefault();
   if ($("guessInput").disabled) return;
   const value = Number($("guessInput").value);
-  if (!Number.isInteger(value) || value < 1) { showToast("Enter a valid positive whole number."); return; }
+  if (!Number.isInteger(value) || value < 1) { showToast("لطفاً یک عدد صحیح و مثبت وارد کن."); return; }
   attempts++;
   stats.totalGuesses++;
   $("attemptCount").innerHTML = `${attempts} <small>/ 5</small>`;
@@ -317,7 +317,7 @@ $("guessForm").addEventListener("submit", e => {
   else if (attempts >= 5) { finishGuess(false); }
   else {
     soundEffect("wrong");
-    $("guessFeedback").textContent = value > secretNumber ? "Too high. Try a lower number." : "Too low. Try a higher number.";
+    $("guessFeedback").textContent = value > secretNumber ? "خیلی بزرگ است. عدد کوچک‌تری امتحان کن." : "خیلی کوچک است. عدد بزرگ‌تری امتحان کن.";
     $("guessFeedback").className = "feedback bad";
     $("guessInput").value = "";
     $("guessInput").focus();
@@ -337,8 +337,8 @@ function beginReaction(level, op) {
   $("reactionGame").classList.remove("hidden");
   $("quizGame").classList.add("hidden");
   reactionProcessing = false;
-  $("playMode").textContent = `REACTION · ${op === "*" ? "MULTIPLY" : op === "/" ? "DIVIDE" : op === "+" ? "ADD" : "SUBTRACT"}`;
-  $("playDifficulty").textContent = level.toUpperCase();
+  $("playMode").textContent = `سرعت عمل · ${op === "*" ? "ضرب" : op === "/" ? "تقسیم" : op === "+" ? "جمع" : "تفریق"}`;
+  $("playDifficulty").textContent = ({Easy:"آسان",Normal:"متوسط",Hard:"سخت"}[level] || level);
   $("playScore").textContent = stats.score;
   nextQuestion();
 }
@@ -357,9 +357,9 @@ function nextQuestion() {
 
   const symbol = operation === "*" ? "×" : operation === "/" ? "÷" : operation;
   $("mathQuestion").innerHTML = `${a} ${symbol} ${b} <span>= ?</span>`;
-  $("questionProgress").textContent = `QUESTION ${String(questionIndex).padStart(2,"0")} / ${String(questionTotal).padStart(2,"0")}`;
-  $("reactionSubtitle").textContent = `Within ${timerDuration} seconds · ${difficulty} tolerance: ±${{Easy:5,Normal:3,Hard:2}[difficulty]}`;
-  $("answerFeedback").textContent = "The clock is ticking. You got this.";
+  $("questionProgress").textContent = `سؤال ${String(questionIndex).padStart(2,"0")} از ${String(questionTotal).padStart(2,"0")}`;
+  $("reactionSubtitle").textContent = `مهلت: ${timerDuration} ثانیه · محدوده خطا: ±${{Easy:5,Normal:3,Hard:2}[difficulty]}`;
+  $("answerFeedback").textContent = "زمان در حال گذشتن است؛ تمرکز کن!";
   $("answerFeedback").className = "feedback";
   $("answerInput").value = "";
   $("answerInput").disabled = false;
@@ -376,7 +376,7 @@ function startTimer() {
     const elapsed = now - timerStarted;
     const remaining = Math.max(0, totalMs - elapsed);
     const seconds = remaining / 1000;
-    $("timerLabel").textContent = `${seconds.toFixed(1)} SEC`;
+    $("timerLabel").textContent = `${seconds.toFixed(1)} ثانیه`;
     $("timerBar").style.width = `${remaining / totalMs * 100}%`;
     const wholeSecond = Math.ceil(seconds);
     if (wholeSecond <= 3 && wholeSecond > 0 && wholeSecond !== lastCountdownSecond) { soundEffect("tick"); lastCountdownSecond = wholeSecond; }
@@ -397,12 +397,12 @@ function handleReactionAnswer(value, timedOut = false) {
   if (correct) {
     soundEffect("correct");
     roundCorrect++; roundScore += 2; stats.wins++; stats.score += 2;
-    $("answerFeedback").textContent = `Nice! Accepted answer: ${currentResult}. +2 points`;
+    $("answerFeedback").textContent = `درست بود! پاسخ: ${currentResult}. +۲ امتیاز`;
     $("answerFeedback").className = "feedback good";
   } else {
     soundEffect("wrong");
     roundWrong++; stats.losses++;
-    $("answerFeedback").textContent = timedOut ? `Time's up! The answer was ${currentResult}.` : `Not quite. The answer was ${currentResult}.`;
+    $("answerFeedback").textContent = timedOut ? `زمان تمام شد! پاسخ درست ${currentResult} بود.` : `پاسخ درست نبود. جواب صحیح ${currentResult} بود.`;
     $("answerFeedback").className = "feedback bad";
   }
   saveStats();
@@ -414,20 +414,20 @@ $("answerForm").addEventListener("submit", e => {
   e.preventDefault();
   if (reactionProcessing) return;
   const raw = $("answerInput").value.trim();
-  if (raw === "" || !Number.isFinite(Number(raw))) { showToast("Enter your answer first."); return; }
+  if (raw === "" || !Number.isFinite(Number(raw))) { showToast("اول پاسخت را وارد کن."); return; }
   handleReactionAnswer(Number(raw), false);
 });
 const QUIZ_QUESTIONS = [
-  { question: "What is the highest peak in the world?", answer: "Everest" },
-  { question: "What is the capital of America?", answer: "Washington" },
-  { question: "What is the highest peak in Iran?", answer: "Damavand" },
-  { question: "How many days are in a year?", answer: "365" },
-  { question: "Which country is BMW from?", answer: "Germany" },
-  { question: "Which sport has 11 players on each team?", answer: "Soccer" },
-  { question: "Which sport is played in the water with two teams?", answer: "Water Polo" },
-  { question: "What is the capital of Iran?", answer: "Tehran" },
-  { question: "Which country is Apple from?", answer: "America" },
-  { question: "How many colors are on a standard traffic light?", answer: "3" }
+  { question: "بلندترین قله جهان چیست؟", answer: "اورست" },
+  { question: "پایتخت ایالات متحده آمریکا کجاست؟", answer: "واشنگتن" },
+  { question: "بلندترین قله ایران چیست؟", answer: "دماوند" },
+  { question: "یک سال چند روز دارد؟", answer: "365" },
+  { question: "شرکت بی‌ام‌و متعلق به کدام کشور است؟", answer: "آلمان" },
+  { question: "در کدام ورزش هر تیم ۱۱ بازیکن دارد؟", answer: "فوتبال" },
+  { question: "کدام ورزش آبی با دو تیم انجام می‌شود؟", answer: "واترپلو" },
+  { question: "پایتخت ایران کجاست؟", answer: "تهران" },
+  { question: "شرکت اپل متعلق به کدام کشور است؟", answer: "آمریکا" },
+  { question: "چراغ راهنمایی استاندارد چند رنگ دارد؟", answer: "3" }
 ];
 function beginQuiz(level) {
   stopMusic(); // Questions Game uses timer and result sounds only; no background music.
@@ -448,8 +448,8 @@ function beginQuiz(level) {
   $("guessGame").classList.add("hidden");
   $("reactionGame").classList.add("hidden");
   $("quizGame").classList.remove("hidden");
-  $("playMode").textContent = "QUESTIONS GAME (DEMO)";
-  $("playDifficulty").textContent = level.toUpperCase();
+  $("playMode").textContent = "پرسش و پاسخ (آزمایشی)";
+  $("playDifficulty").textContent = ({Easy:"آسان",Normal:"متوسط",Hard:"سخت"}[level] || level);
   $("playScore").textContent = stats.score;
   nextQuizQuestion();
 }
@@ -464,12 +464,12 @@ function nextQuizQuestion() {
   quizProcessing = false;
   const item = quizRoundQuestions[quizQuestionIndex];
   quizQuestionIndex++;
-  $("quizProgress").textContent = `QUESTION ${String(quizQuestionIndex).padStart(2,"0")} / ${String(quizQuestionTotal).padStart(2,"0")}`;
-  $("quizTimerLabel").textContent = `${timerDuration.toFixed(1)} SEC`;
+  $("quizProgress").textContent = `سؤال ${String(quizQuestionIndex).padStart(2,"0")} از ${String(quizQuestionTotal).padStart(2,"0")}`;
+  $("quizTimerLabel").textContent = `${timerDuration.toFixed(1)} ثانیه`;
   $("quizTimerBar").style.width = "100%";
   $("quizQuestion").textContent = item.question;
-  $("quizSubtitle").textContent = `Answer within ${timerDuration} seconds · 10 points for a correct answer.`;
-  $("quizFeedback").textContent = "The clock is ticking. You got this.";
+  $("quizSubtitle").textContent = `در مدت ${timerDuration} ثانیه پاسخ بده · پاسخ درست ۱۰ امتیاز دارد.`;
+  $("quizFeedback").textContent = "زمان در حال گذشتن است؛ تمرکز کن!";
   $("quizFeedback").className = "feedback";
   $("quizInput").value = "";
   $("quizInput").disabled = false;
@@ -485,7 +485,7 @@ function startQuizTimer() {
     if (quizProcessing) return;
     const remaining = Math.max(0, totalMs - (now - quizTimerStarted));
     const seconds = remaining / 1000;
-    $("quizTimerLabel").textContent = `${seconds.toFixed(1)} SEC`;
+    $("quizTimerLabel").textContent = `${seconds.toFixed(1)} ثانیه`;
     $("quizTimerBar").style.width = `${remaining / totalMs * 100}%`;
     if (remaining <= 0) {
       quizTimerFrame = null;
@@ -511,8 +511,9 @@ function handleQuizAnswer(value, timedOut = false) {
   quizProcessing = true;
   stopQuizTimer();
   const current = quizRoundQuestions[quizQuestionIndex - 1];
-  const normalized = String(value).trim().toLowerCase();
-  const correct = !timedOut && normalized === current.answer.trim().toLowerCase();
+  const normalizePersian = text => String(text).trim().toLowerCase().replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/\s+/g, " ");
+  const normalized = normalizePersian(value);
+  const correct = !timedOut && normalized === normalizePersian(current.answer);
   $("quizForm").querySelector("button").disabled = true;
   if (correct) {
     roundCorrect++;
@@ -520,12 +521,12 @@ function handleQuizAnswer(value, timedOut = false) {
     stats.wins++;
     stats.score += 10;
     stats.bestScore = Math.max(stats.bestScore, roundScore);
-    $("quizFeedback").textContent = `Correct! +10 points`;
+    $("quizFeedback").textContent = `درست بود! +۱۰ امتیاز`;
     $("quizFeedback").className = "feedback good";
   } else {
     roundWrong++;
     stats.losses++;
-    $("quizFeedback").textContent = timedOut ? `Time's up! The answer was ${current.answer}.` : `Not quite. The answer was ${current.answer}.`;
+    $("quizFeedback").textContent = timedOut ? `زمان تمام شد! پاسخ درست ${current.answer} بود.` : `پاسخ درست نبود. جواب صحیح ${current.answer} بود.`;
     $("quizFeedback").className = "feedback bad";
   }
   saveStats();
@@ -538,7 +539,7 @@ $("quizForm").addEventListener("submit", e => {
   e.preventDefault();
   if (quizProcessing) return;
   const raw = $("quizInput").value;
-  if (!raw.trim()) { showToast("Enter your answer first."); return; }
+  if (!raw.trim()) { showToast("اول پاسخت را وارد کن."); return; }
   handleQuizAnswer(raw, false);
 });
 
@@ -554,16 +555,16 @@ function showResult(mode, won) {
   $("roundCorrect").textContent = roundCorrect;
   $("roundWrong").textContent = roundWrong;
   if (mode === "guess") {
-    $("resultTitle").innerHTML = won ? 'Number cracked<span>!</span>' : 'Keep practicing<span>.</span>';
-    $("resultMessage").textContent = won ? `You found the hidden number in ${attempts} ${attempts === 1 ? "attempt" : "attempts"}. Great focus.` : `The number was ${secretNumber}. Every round is a chance to improve.`;
+    $("resultTitle").innerHTML = won ? 'عدد پیدا شد<span>!</span>' : 'به تمرین ادامه بده<span>.</span>';
+    $("resultMessage").textContent = won ? `عدد پنهان را در ${attempts} تلاش پیدا کردی. تمرکز عالی!` : `عدد پنهان ${secretNumber} بود. هر دور فرصتی برای پیشرفت است.`;
   } else if (mode === "reaction") {
     const pct = Math.round(roundCorrect / questionTotal * 100);
-    $("resultTitle").innerHTML = pct >= 80 ? 'Mind on fire<span>!</span>' : pct >= 50 ? 'Well played<span>.</span>' : 'Keep pushing<span>.</span>';
-    $("resultMessage").textContent = `You answered ${roundCorrect} out of ${questionTotal} questions correctly (${pct}% accuracy).`;
+    $("resultTitle").innerHTML = pct >= 80 ? 'ذهنت فوق‌العاده بود<span>!</span>' : pct >= 50 ? 'خوب بازی کردی<span>.</span>' : 'به تلاش ادامه بده<span>.</span>';
+    $("resultMessage").textContent = `از ${questionTotal} سؤال، به ${roundCorrect} سؤال درست پاسخ دادی (دقت ${pct}٪).`;
   } else {
     const pct = Math.round(roundCorrect / quizQuestionTotal * 100);
-    $("resultTitle").innerHTML = won ? 'Quiz mastered<span>!</span>' : pct >= 50 ? 'Well played<span>.</span>' : 'Keep learning<span>.</span>';
-    $("resultMessage").textContent = `You answered ${roundCorrect} out of ${quizQuestionTotal} questions correctly (${pct}% accuracy). Each correct answer earned 10 points.`;
+    $("resultTitle").innerHTML = won ? 'استاد پرسش و پاسخ شدی<span>!</span>' : pct >= 50 ? 'خوب بازی کردی<span>.</span>' : 'به یادگیری ادامه بده<span>.</span>';
+    $("resultMessage").textContent = `از ${quizQuestionTotal} سؤال، به ${roundCorrect} سؤال درست پاسخ دادی (دقت ${pct}٪). هر پاسخ درست ۱۰ امتیاز داشت.`;
   }
   $("resultMark").textContent = mode === "guess" ? (won ? "✓" : "↻") : mode === "quiz" ? (won ? "✦" : "×") : "ϟ";
   renderHomeStats();
@@ -590,18 +591,18 @@ document.querySelectorAll("[data-difficulty]").forEach(b => b.addEventListener("
   if (currentMode === "guess") setTimeout(() => beginGuess(difficulty), 140);
   else if (currentMode === "quiz") setTimeout(() => beginQuiz(difficulty), 140);
   else {
-    $("setupHint").textContent = `Now choose an operation. ${difficulty}: ${{Easy:3,Normal:5,Hard:8}[difficulty]} seconds per question.`;
+    $("setupHint").textContent = `حالا یک عملگر انتخاب کن. سطح ${{Easy:"آسان",Normal:"متوسط",Hard:"سخت"}[difficulty]}: برای هر سؤال ${{Easy:3,Normal:5,Hard:8}[difficulty]} ثانیه فرصت داری.`;
   }
 }));
 document.querySelectorAll("[data-operation]").forEach(b => b.addEventListener("click", () => {
-  if (!difficulty) { showToast("Choose a difficulty first."); return; }
+  if (!difficulty) { showToast("اول سطح دشواری را انتخاب کن."); return; }
   document.querySelectorAll("[data-operation]").forEach(x => x.classList.toggle("selected", x === b));
   operation = b.dataset.operation;
   setTimeout(() => beginReaction(difficulty, operation), 140);
 }));
 $("resetStats").addEventListener("click", () => {
-  if (!confirm("Reset all Brain Rush statistics? This cannot be undone.")) return;
-  stats = freshStats(); saveStats(); renderStats(); renderHomeStats(); showToast("Statistics have been reset.");
+  if (!confirm("تمام آمار برین راش پاک شود؟ این کار قابل بازگشت نیست.")) return;
+  stats = freshStats(); saveStats(); renderStats(); renderHomeStats(); showToast("آمار با موفقیت پاک شد.");
 });
 renderHomeStats();
 
