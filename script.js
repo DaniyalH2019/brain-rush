@@ -604,3 +604,32 @@ $("resetStats").addEventListener("click", () => {
   stats = freshStats(); saveStats(); renderStats(); renderHomeStats(); showToast("Statistics have been reset.");
 });
 renderHomeStats();
+
+// Intro loader: type the game title slowly, then the creator credit quickly.
+(async function runIntroLoader() {
+  const overlay = document.getElementById("introLoader");
+  const title = document.getElementById("loaderTitle");
+  const credit = document.getElementById("loaderCredit");
+  const progress = document.getElementById("loaderProgress");
+  if (!overlay || !title || !credit || !progress) return;
+
+  const typeText = (element, value, delay) => new Promise(resolve => {
+    let index = 0;
+    const typeNext = () => {
+      if (index < value.length) {
+        element.textContent += value[index++];
+        window.setTimeout(typeNext, delay);
+      } else resolve();
+    };
+    typeNext();
+  });
+
+  await typeText(title, "BRAIN RUSH", 145);
+  await new Promise(resolve => window.setTimeout(resolve, 180));
+  await typeText(credit, "CREATED BY DANIYAL", 34);
+  progress.style.transition = "width .55s ease";
+  progress.style.width = "100%";
+  await new Promise(resolve => window.setTimeout(resolve, 650));
+  overlay.classList.add("is-leaving");
+  window.setTimeout(() => overlay.remove(), 700);
+})();

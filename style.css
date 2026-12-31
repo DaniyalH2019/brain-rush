@@ -3,3 +3,15 @@
 .sound-toggle{border:1px solid var(--line);background:#192333;color:var(--lime);border-radius:7px;padding:8px 10px;font:700 8px var(--font);letter-spacing:1px;cursor:pointer;white-space:nowrap;transition:.2s}.sound-toggle:hover{border-color:rgba(200,241,105,.5);background:rgba(200,241,105,.07)}.sound-toggle[aria-pressed="false"]{color:#8b98aa}
 
 @media(max-width:560px){.top-right{display:flex;align-items:center}.top-right .status-dot,.top-right .status-label{display:none}.sound-toggle{padding:7px 8px}}
+
+
+/* Intro loading screen — isolated styles; existing game styling remains unchanged. */
+.intro-loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--bg,#101522);opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease}
+.intro-loader.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.intro-loader-content{width:min(88vw,760px);display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px}
+.intro-loader-title{min-height:1.12em;color:var(--text,#f4f6fb);font-family:var(--display,'Space Grotesk',sans-serif);font-size:clamp(48px,10vw,100px);font-weight:700;letter-spacing:.055em;line-height:1.12;text-shadow:0 0 28px rgba(200,241,105,.12);white-space:nowrap}
+.intro-loader-credit{min-height:1.7em;margin-top:17px;color:var(--lime,#c8f169);font-family:var(--font,'DM Sans',sans-serif);font-size:clamp(10px,2vw,15px);font-weight:700;letter-spacing:.24em;text-transform:uppercase}
+.intro-loader-track{width:min(260px,65vw);height:3px;margin-top:27px;overflow:hidden;border-radius:99px;background:rgba(200,241,105,.13);box-shadow:0 0 14px rgba(200,241,105,.08)}
+.intro-loader-track span{display:block;width:0;height:100%;border-radius:inherit;background:var(--lime,#c8f169);box-shadow:0 0 12px rgba(200,241,105,.85),0 0 25px rgba(200,241,105,.42)}
+.intro-loader.is-leaving .intro-loader-track span{width:100%;transition:width .28s ease}
+@media(prefers-reduced-motion:reduce){.intro-loader,.intro-loader-track span{transition:none!important}}
