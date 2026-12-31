@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101522">
-  <title>Brain Rush — Think Fast. Play Smart.</title>
+  <title>برین راش — سریع فکر کن، هوشمندانه بازی کن</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,17 +22,17 @@
   <div class="ambient ambient-two"></div>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="#" aria-label="Brain Rush home" id="brandHome">
+      <a class="brand" href="#" aria-label="صفحه اصلی برین راش" id="brandHome">
         <span class="brand-mark">B<span>R</span></span>
         <span class="brand-name">BRAIN<span>RUSH</span></span>
       </a>
-      <nav class="top-nav" aria-label="Main navigation">
-        <button class="nav-link active" data-view="home">Home</button>
-        <button class="nav-link" data-view="stats">Statistics</button>
+      <nav class="top-nav" aria-label="ناوبری اصلی">
+        <button class="nav-link active" data-view="home">خانه</button>
+        <button class="nav-link" data-view="stats">آمار</button>
       </nav>
       <div class="top-right">
-        <span class="status-dot"></span><span class="status-label">READY TO PLAY</span>
-        <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Turn sound off">♫ SOUND ON</button>
+        <span class="status-dot"></span><span class="status-label">آماده بازی</span>
+        <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="خاموش کردن صدا">♫ صدا روشن</button>
       </div>
     </header>
 
@@ -40,168 +40,168 @@
       <section id="homeView" class="view active">
         <section class="hero">
           <div class="hero-copy">
-            <div class="eyebrow"><span class="eyebrow-line"></span> YOUR MIND. YOUR SPEED. YOUR GAME.</div>
-            <h1>Think fast.<br><span>Play smart.</span></h1>
-            <p class="hero-text">Challenge your focus, sharpen your instincts, and see how far your brain can go.</p>
+            <div class="eyebrow"><span class="eyebrow-line"></span> ذهن تو، سرعت تو، بازی تو</div>
+            <h1>سریع فکر کن.<br><span>هوشمندانه بازی کن.</span></h1>
+            <p class="hero-text">تمرکزت را به چالش بکش، واکنش‌هایت را تقویت کن و توانایی ذهنت را بسنج.</p>
             <div class="hero-actions">
-              <button class="btn btn-primary" id="startPlaying">Start playing <span>↗</span></button>
-              <button class="btn btn-ghost" id="viewStatsHero">View your stats <span>→</span></button>
+              <button class="btn btn-primary" id="startPlaying">شروع بازی <span>↗</span></button>
+              <button class="btn btn-ghost" id="viewStatsHero">مشاهده آمار <span>→</span></button>
             </div>
-            <div class="hero-footnote"><span class="tiny-pulse"></span> TWO GAME MODES <i></i> THREE DIFFICULTY LEVELS</div>
+            <div class="hero-footnote"><span class="tiny-pulse"></span> سه حالت بازی <i></i> سه سطح دشواری</div>
           </div>
           <div class="hero-art" aria-hidden="true">
             <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
             <div class="hero-glow"></div>
             <div class="brain-card">
-              <div class="brain-card-top"><span>NEURAL ACTIVITY</span><span class="live-pill">LIVE</span></div>
+              <div class="brain-card-top"><span>فعالیت عصبی</span><span class="live-pill">زنده</span></div>
               <div class="brain-symbol">✳</div>
-              <div class="brain-card-bottom"><span>FOCUS</span><strong>100<span>%</span></strong></div>
+              <div class="brain-card-bottom"><span>تمرکز</span><strong>100<span>%</span></strong></div>
               <div class="wave-bars"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
             </div>
-            <div class="float-chip chip-score"><span>✦</span><div><small>YOUR SCORE</small><strong id="heroScore">0</strong></div></div>
-            <div class="float-chip chip-streak"><span>⚡</span><div><small>BEST SCORE</small><strong id="heroBest">0</strong></div></div>
-            <div class="art-caption">LEVEL UP YOUR THINKING <span>✦</span></div>
+            <div class="float-chip chip-score"><span>✦</span><div><small>امتیاز تو</small><strong id="heroScore">0</strong></div></div>
+            <div class="float-chip chip-streak"><span>⚡</span><div><small>بهترین امتیاز</small><strong id="heroBest">0</strong></div></div>
+            <div class="art-caption">سطح فکرت را بالاتر ببر <span>✦</span></div>
           </div>
         </section>
 
         <section class="section-heading">
-          <div><div class="eyebrow">CHOOSE YOUR CHALLENGE</div><h2>Pick your game mode<span>.</span></h2></div>
+          <div><div class="eyebrow">چالش خودت را انتخاب کن</div><h2>حالت بازی را انتخاب کن<span>.</span></h2></div>
           <span class="section-note">01 / 03</span>
         </section>
         <section class="game-grid">
           <article class="game-card guess-card">
-            <div class="card-topline"><span class="mode-number">01</span><span class="mode-tag">LOGIC &amp; LUCK</span></div>
+            <div class="card-topline"><span class="mode-number">01</span><span class="mode-tag">منطق و شانس</span></div>
             <div class="game-icon guess-icon">?</div>
-            <h3>Number Guess</h3>
-            <p>Find the hidden number before your chances run out. Trust your instincts and think strategically.</p>
-            <div class="card-meta"><span>◉ 5 attempts</span><span>✦ Up to 100 points</span></div>
-            <button class="card-button" data-start="guess">Play Number Guess <span>↗</span></button>
+            <h3>حدس عدد</h3>
+            <p>قبل از تمام شدن فرصت‌ها، عدد پنهان را پیدا کن. به حس خودت اعتماد کن و هوشمندانه حدس بزن.</p>
+            <div class="card-meta"><span>◉ ۵ فرصت</span><span>✦ تا ۱۰۰ امتیاز</span></div>
+            <button class="card-button" data-start="guess">بازی حدس عدد <span>↗</span></button>
           </article>
           <article class="game-card reaction-card">
-            <div class="card-topline"><span class="mode-number">02</span><span class="mode-tag">SPEED &amp; ACCURACY</span></div>
+            <div class="card-topline"><span class="mode-number">02</span><span class="mode-tag">سرعت و دقت</span></div>
             <div class="game-icon reaction-icon">ϟ</div>
-            <h3>Reaction Game</h3>
-            <p>Race against the clock. Solve quick calculations and prove your mind can keep up.</p>
-            <div class="card-meta"><span>◷ Timed questions</span><span>✦ 2 points each</span></div>
-            <button class="card-button" data-start="reaction">Play Reaction Game <span>↗</span></button>
+            <h3>بازی سرعت عمل</h3>
+            <p>با زمان رقابت کن. محاسبات سریع را حل کن و سرعت ذهنت را نشان بده.</p>
+            <div class="card-meta"><span>◷ سؤال زمان‌دار</span><span>✦ هر پاسخ ۲ امتیاز</span></div>
+            <button class="card-button" data-start="reaction">بازی سرعت عمل <span>↗</span></button>
           </article>
           <article class="game-card guess-card">
-            <div class="card-topline"><span class="mode-number">03</span><span class="mode-tag">KNOWLEDGE &amp; SPEED</span></div>
+            <div class="card-topline"><span class="mode-number">03</span><span class="mode-tag">دانش و سرعت</span></div>
             <div class="game-icon guess-icon">?</div>
-            <h3>Questions Game (Demo)</h3>
-            <p>Test your knowledge. Answer each question before the countdown reaches zero.</p>
-            <div class="card-meta"><span>◷ Timed questions</span><span>✦ 10 points each</span></div>
-            <button class="card-button" data-start="quiz">Play Questions Game <span>↗</span></button>
+            <h3>بازی پرسش و پاسخ (آزمایشی)</h3>
+            <p>دانشت را امتحان کن. پیش از پایان زمان به هر سؤال پاسخ بده.</p>
+            <div class="card-meta"><span>◷ سؤال زمان‌دار</span><span>✦ هر پاسخ ۱۰ امتیاز</span></div>
+            <button class="card-button" data-start="quiz">بازی پرسش و پاسخ <span>↗</span></button>
           </article>
         </section>
-        <div class="bottom-strip"><span>BUILT FOR CURIOUS MINDS</span><span>STAY SHARP <b>✳</b></span></div>
+        <div class="bottom-strip"><span>ساخته‌شده برای ذهن‌های کنجکاو</span><span>همیشه آماده باش <b>✳</b></span></div>
       </section>
 
       <section id="gameView" class="view">
         <div class="game-header">
-          <button class="back-button" id="backHome">← <span>Back to home</span></button>
-          <div class="playing-label"><span class="status-dot"></span> GAME IN PROGRESS</div>
+          <button class="back-button" id="backHome">← <span>بازگشت به خانه</span></button>
+          <div class="playing-label"><span class="status-dot"></span> بازی در حال اجرا</div>
         </div>
         <div id="setupPanel" class="setup-panel">
-          <div class="eyebrow">READY WHEN YOU ARE</div>
-          <h2 id="setupTitle">Choose your challenge<span>.</span></h2>
-          <p id="setupDescription">Select a difficulty to get started.</p>
+          <div class="eyebrow">هر وقت آماده‌ای</div>
+          <h2 id="setupTitle">چالش خودت را انتخاب کن<span>.</span></h2>
+          <p id="setupDescription">برای شروع، سطح دشواری را انتخاب کن.</p>
           <div id="difficultyOptions" class="difficulty-options">
-            <button class="difficulty-option" data-difficulty="Easy"><span class="difficulty-icon">◌</span><strong>Easy</strong><small>Warm up your brain</small><span class="difficulty-detail" id="easyDetail">1–10</span></button>
-            <button class="difficulty-option" data-difficulty="Normal"><span class="difficulty-icon">◉</span><strong>Normal</strong><small>Find your rhythm</small><span class="difficulty-detail" id="normalDetail">1–50</span></button>
-            <button class="difficulty-option" data-difficulty="Hard"><span class="difficulty-icon">✳</span><strong>Hard</strong><small>Push your limits</small><span class="difficulty-detail" id="hardDetail">1–100</span></button>
+            <button class="difficulty-option" data-difficulty="Easy"><span class="difficulty-icon">◌</span><strong>آسان</strong><small>ذهنت را گرم کن</small><span class="difficulty-detail" id="easyDetail">1–10</span></button>
+            <button class="difficulty-option" data-difficulty="Normal"><span class="difficulty-icon">◉</span><strong>متوسط</strong><small>ریتم خودت را پیدا کن</small><span class="difficulty-detail" id="normalDetail">1–50</span></button>
+            <button class="difficulty-option" data-difficulty="Hard"><span class="difficulty-icon">✳</span><strong>سخت</strong><small>حد و مرزت را جابه‌جا کن</small><span class="difficulty-detail" id="hardDetail">1–100</span></button>
           </div>
           <div id="operationPicker" class="operation-picker hidden">
-            <div class="picker-label">CHOOSE AN OPERATION</div>
+            <div class="picker-label">یک عملگر انتخاب کن</div>
             <div class="operation-options">
               <button data-operation="+">+</button><button data-operation="-">−</button><button data-operation="*">×</button><button data-operation="/">÷</button>
             </div>
           </div>
-          <p class="setup-hint" id="setupHint">You get 5 attempts to find the hidden number.</p>
+          <p class="setup-hint" id="setupHint">برای پیدا کردن عدد پنهان ۵ فرصت داری.</p>
         </div>
 
         <div id="playPanel" class="play-panel hidden">
           <div class="play-topline">
-            <div><span class="mini-label">MODE</span><strong id="playMode">NUMBER GUESS</strong></div>
-            <div><span class="mini-label">DIFFICULTY</span><strong id="playDifficulty">EASY</strong></div>
-            <div><span class="mini-label">SCORE</span><strong id="playScore">0</strong></div>
+            <div><span class="mini-label">حالت بازی</span><strong id="playMode">حدس عدد</strong></div>
+            <div><span class="mini-label">سختی</span><strong id="playDifficulty">آسان</strong></div>
+            <div><span class="mini-label">امتیاز</span><strong id="playScore">0</strong></div>
           </div>
           <div id="guessGame" class="challenge-box hidden">
-            <div class="challenge-kicker">THE NUMBER IS OUT THERE</div>
-            <div class="big-question">Find the <span>hidden number.</span></div>
-            <p class="challenge-subtitle" id="guessRange">It's between 1 and 10.</p>
-            <div class="attempt-row"><span>YOUR ATTEMPTS</span><strong id="attemptCount">0 <small>/ 5</small></strong></div>
+            <div class="challenge-kicker">عدد پنهان منتظر توست</div>
+            <div class="big-question">عدد <span>پنهان</span> را پیدا کن.</div>
+            <p class="challenge-subtitle" id="guessRange">عدد بین ۱ تا ۱۰ است.</p>
+            <div class="attempt-row"><span>تلاش‌های تو</span><strong id="attemptCount">0 <small>/ 5</small></strong></div>
             <div class="attempt-dots" id="attemptDots"><i></i><i></i><i></i><i></i><i></i></div>
             <form id="guessForm" class="answer-form">
-              <input id="guessInput" type="number" inputmode="numeric" placeholder="Enter your guess" autocomplete="off" required>
-              <button class="btn btn-primary" type="submit">Guess <span>→</span></button>
+              <input id="guessInput" type="number" inputmode="numeric" placeholder="عدد موردنظرت را وارد کن" autocomplete="off" required>
+              <button class="btn btn-primary" type="submit">حدس بزن <span>→</span></button>
             </form>
-            <div class="feedback" id="guessFeedback" aria-live="polite">Make your first guess to begin.</div>
+            <div class="feedback" id="guessFeedback" aria-live="polite">برای شروع، اولین حدست را وارد کن.</div>
           </div>
           <div id="reactionGame" class="challenge-box hidden">
-            <div class="reaction-progress"><span id="questionProgress">QUESTION 01 / 05</span><span id="timerLabel">5.0 SEC</span></div>
+            <div class="reaction-progress"><span id="questionProgress">سؤال ۰۱ از ۰۵</span><span id="timerLabel">۵ ثانیه</span></div>
             <div class="timer-track"><div id="timerBar"></div></div>
-            <div class="challenge-kicker">TRUST YOUR FIRST INSTINCT</div>
+            <div class="challenge-kicker">به اولین حس خودت اعتماد کن</div>
             <div class="math-question" id="mathQuestion">8 + 4 <span>= ?</span></div>
-            <p class="challenge-subtitle" id="reactionSubtitle">Answer before the timer runs out.</p>
+            <p class="challenge-subtitle" id="reactionSubtitle">قبل از تمام شدن زمان پاسخ بده.</p>
             <form id="answerForm" class="answer-form">
-              <input id="answerInput" type="number" inputmode="numeric" placeholder="Your answer" autocomplete="off" required>
-              <button class="btn btn-primary" type="submit">Submit <span>→</span></button>
+              <input id="answerInput" type="number" inputmode="numeric" placeholder="پاسخت" autocomplete="off" required>
+              <button class="btn btn-primary" type="submit">ثبت پاسخ <span>→</span></button>
             </form>
-            <div class="feedback" id="answerFeedback" aria-live="polite">The clock is ticking. You got this.</div>
+            <div class="feedback" id="answerFeedback" aria-live="polite">زمان در حال گذشتن است؛ تمرکز کن!</div>
           </div>
           <div id="quizGame" class="challenge-box hidden">
-            <div class="reaction-progress"><span id="quizProgress">QUESTION 01 / 04</span><span id="quizTimerLabel">10.0 SEC</span></div>
+            <div class="reaction-progress"><span id="quizProgress">سؤال ۰۱ از ۰۴</span><span id="quizTimerLabel">۱۰ ثانیه</span></div>
             <div class="timer-track"><div id="quizTimerBar"></div></div>
-            <div class="challenge-kicker">TRUST YOUR KNOWLEDGE</div>
-            <div class="math-question" id="quizQuestion">What is the highest peak in the world?</div>
-            <p class="challenge-subtitle" id="quizSubtitle">Answer before the timer runs out.</p>
+            <div class="challenge-kicker">به دانشت اعتماد کن</div>
+            <div class="math-question" id="quizQuestion">بلندترین قله جهان چیست؟</div>
+            <p class="challenge-subtitle" id="quizSubtitle">قبل از تمام شدن زمان پاسخ بده.</p>
             <form id="quizForm" class="answer-form">
-              <input id="quizInput" type="text" placeholder="Type your answer" autocomplete="off" autocapitalize="off" spellcheck="false" required>
-              <button class="btn btn-primary" type="submit">Submit <span>→</span></button>
+              <input id="quizInput" type="text" placeholder="پاسخت را بنویس" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+              <button class="btn btn-primary" type="submit">ثبت پاسخ <span>→</span></button>
             </form>
-            <div class="feedback" id="quizFeedback" aria-live="polite">The clock is ticking. You got this.</div>
+            <div class="feedback" id="quizFeedback" aria-live="polite">زمان در حال گذشتن است؛ تمرکز کن!</div>
           </div>
         </div>
 
         <div id="resultPanel" class="result-panel hidden">
           <div class="result-mark" id="resultMark">✦</div>
-          <div class="eyebrow">CHALLENGE COMPLETE</div>
-          <h2 id="resultTitle">Nicely done<span>.</span></h2>
-          <p id="resultMessage">You showed up and gave it a go.</p>
+          <div class="eyebrow">چالش به پایان رسید</div>
+          <h2 id="resultTitle">آفرین<span>.</span></h2>
+          <p id="resultMessage">تلاش خوبی کردی.</p>
           <div class="result-stats">
-            <div><small>ROUND SCORE</small><strong id="roundScore">0</strong></div>
-            <div><small>CORRECT</small><strong id="roundCorrect">0</strong></div>
-            <div><small>INCORRECT</small><strong id="roundWrong">0</strong></div>
+            <div><small>امتیاز این دور</small><strong id="roundScore">0</strong></div>
+            <div><small>درست</small><strong id="roundCorrect">0</strong></div>
+            <div><small>نادرست</small><strong id="roundWrong">0</strong></div>
           </div>
-          <div class="result-actions"><button class="btn btn-primary" id="playAgain">Play again <span>↻</span></button><button class="btn btn-ghost" id="resultHome">Back home <span>→</span></button></div>
+          <div class="result-actions"><button class="btn btn-primary" id="playAgain">بازی دوباره <span>↻</span></button><button class="btn btn-ghost" id="resultHome">بازگشت به خانه <span>→</span></button></div>
         </div>
       </section>
 
       <section id="statsView" class="view">
-        <div class="stats-heading"><div class="eyebrow">YOUR PERFORMANCE</div><h2>Every round makes you sharper<span>.</span></h2><p>Your progress, all in one place. Keep challenging yourself.</p></div>
+        <div class="stats-heading"><div class="eyebrow">عملکرد تو</div><h2>هر دور تو را قوی‌تر می‌کند<span>.</span></h2><p>تمام پیشرفتت در یک نگاه. به چالش کشیدن خودت را ادامه بده.</p></div>
         <div class="stats-grid">
-          <div class="stat-card stat-highlight"><span class="stat-icon">✦</span><small>TOTAL SCORE</small><strong id="statScore">0</strong><span class="stat-caption">Points earned</span></div>
-          <div class="stat-card"><span class="stat-icon">🏆</span><small>BEST SCORE</small><strong id="statBest">0</strong><span class="stat-caption">Personal best</span></div>
-          <div class="stat-card"><span class="stat-icon">✓</span><small>WINS / CORRECT</small><strong id="statWins">0</strong><span class="stat-caption">Successful answers</span></div>
-          <div class="stat-card"><span class="stat-icon">↗</span><small>LOSSES / WRONG</small><strong id="statLosses">0</strong><span class="stat-caption">Missed answers</span></div>
+          <div class="stat-card stat-highlight"><span class="stat-icon">✦</span><small>مجموع امتیاز</small><strong id="statScore">0</strong><span class="stat-caption">امتیازهای کسب‌شده</span></div>
+          <div class="stat-card"><span class="stat-icon">🏆</span><small>بهترین امتیاز</small><strong id="statBest">0</strong><span class="stat-caption">بهترین رکورد</span></div>
+          <div class="stat-card"><span class="stat-icon">✓</span><small>بردها / پاسخ درست</small><strong id="statWins">0</strong><span class="stat-caption">پاسخ‌های موفق</span></div>
+          <div class="stat-card"><span class="stat-icon">↗</span><small>باخت‌ها / پاسخ نادرست</small><strong id="statLosses">0</strong><span class="stat-caption">پاسخ‌های اشتباه</span></div>
         </div>
         <div class="stats-lower">
           <div class="stat-wide-card">
-            <div class="wide-card-head"><div><div class="eyebrow">ACCURACY</div><h3>Your win rate</h3></div><strong id="winRate">0%</strong></div>
+            <div class="wide-card-head"><div><div class="eyebrow">دقت</div><h3>درصد موفقیت</h3></div><strong id="winRate">0%</strong></div>
             <div class="accuracy-track"><div id="accuracyBar"></div></div>
-            <div class="accuracy-foot"><span>Overall correct answers</span><span id="accuracyCount">0 / 0</span></div>
+            <div class="accuracy-foot"><span>مجموع پاسخ‌های درست</span><span id="accuracyCount">0 / 0</span></div>
           </div>
           <div class="stat-wide-card">
-            <div class="eyebrow">NUMBER GUESS</div><h3>Guessing average</h3>
-            <div class="average-number" id="averageGuesses">—<small> guesses</small></div>
-            <p>Average attempts per completed round.</p>
+            <div class="eyebrow">حدس عدد</div><h3>میانگین تعداد حدس</h3>
+            <div class="average-number" id="averageGuesses">—<small> حدس</small></div>
+            <p>میانگین تلاش‌ها در هر دور کامل‌شده.</p>
           </div>
         </div>
-        <div class="stats-footer"><span>YOUR JOURNEY IS JUST GETTING STARTED.</span><button id="resetStats">Reset statistics ↻</button></div>
+        <div class="stats-footer"><span>مسیر تو تازه شروع شده است.</span><button id="resetStats">پاک کردن آمار ↻</button></div>
       </section>
     </main>
-    <footer class="footer"><span>© 2026 BRAIN RUSH</span><span>THINK CLEAR. MOVE QUICK. <b>✳</b></span></footer>
+    <footer class="footer"><span>© 2026 BRAIN RUSH</span><span>شفاف فکر کن، سریع حرکت کن. <b>✳</b></span></footer>
   </div>
   <div id="toast" class="toast" role="status"></div>
   <script src="script.js"></script>
