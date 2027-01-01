@@ -223,7 +223,16 @@ function renderPlayerUI() {
   ["headerMoney", "homeMoney", "shopMoney"].forEach(id => { if ($(id)) $(id).textContent = player.money; });
   if ($("homePlayerName")) $("homePlayerName").textContent = name;
   if ($("playerGreeting")) $("playerGreeting").textContent = name;
-  if ($("playerAnimalBadge")) $("playerAnimalBadge").textContent = ({ Cat:"🐱", Dog:"🐶", Giraffe:"🦒", Shark:"🦈" }[player.animal] || "✦");
+  const animalEmojis = { Cat:"🐱", Dog:"🐶", Giraffe:"🦒", Shark:"🦈" };
+  if ($("playerAnimalBadge")) $("playerAnimalBadge").textContent = animalEmojis[player.animal] || "✦";
+  const petCompanion = $("heroPetCompanion");
+  const petEmoji = $("heroPetEmoji");
+  if (petCompanion && petEmoji) {
+    const hasPet = Boolean(animalEmojis[player.animal]);
+    petCompanion.hidden = !hasPet;
+    petEmoji.textContent = hasPet ? animalEmojis[player.animal] : "";
+    petCompanion.setAttribute("aria-label", hasPet ? `همراه بازیکن: ${{Cat:"گربه",Dog:"سگ",Giraffe:"زرافه",Shark:"کوسه"}[player.animal]}` : "بدون حیوان همراه");
+  }
   const themes = { default:"پیش‌فرض", red:"قرمز و مرجانی", yellow:"زرد و بنفش", white:"سفید و آبی", green:"سبز و سرمه‌ای", gold:"طلایی و زغالی" };
   if ($("currentThemeLabel")) $("currentThemeLabel").textContent = `تم فعلی: ${themes[player.theme] || themes.default}`;
   const trackNames = { menu:"پیش‌فرض", Pulse:"Neon Pulse", Orbit:"Pixel Orbit", Glitch:"Midnight Glitch" };
