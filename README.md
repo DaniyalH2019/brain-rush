@@ -1,6 +1,6 @@
 # Brain Rush
 
-A browser-based version of the Python Brain Rush game with Number Guess, Reaction Game, and Questions Game (Demo).
+A browser-based version of the Python Brain Rush game with Number Guess, Reaction Game, Questions Game, and Fast & Accurate (circle reaction / sequence memory).
 
 ## Run locally
 Open `index.html` in a browser.
@@ -30,7 +30,7 @@ Open `index.html` in a browser.
 ## Player profile and shop
 - The player enters a display name after the intro loader; the name is saved in browser localStorage.
 - New players start with $100. A correct Number Guess round awards $50, and each correct Reaction Game or Quiz answer awards $50.
-- The shop offers five complementary color themes ($2,000), name changes ($500), three original synthesized music tracks ($1,500 each), and four animal companions ($5,000).
+- The shop offers six complementary color themes ($2,000), including Pistachio & Olive with a near-black background; name changes ($500), three original synthesized music tracks ($1,500 each), and four animal companions ($5,000).
 - Player money, name, theme, selected animal, and purchased/selected tracks are saved in localStorage on the current browser.
 - Shop purchases and progress are local to the browser and are not shared between devices or browsers.
 
@@ -43,3 +43,11 @@ Open `index.html` in a browser.
 - It unlocks in the shop after more than 70 recorded correct answers/wins (71+), costs $2,000, and remains owned after purchase.
 - When selected, the music plays at 50% volume in Home, Shop, and Statistics, and fades up to full volume during all active game modes.
 - The audio file must stay beside `index.html`, `style.css`, and `script.js` when publishing.
+
+
+## Fast & Accurate game
+- Easy: one target circle per round, with a one-second touch deadline; 10 rounds, 5 points and $50 per correct circle.
+- Normal: one or two target circles per round, with a one-second deadline for the complete round; 10 rounds, 10 points and $50 per correct circle.
+- Hard: remember a sequence that starts at 2 circles and increases by one after each completed round up to 10; the sequence is shown one circle at a time, hidden for one second, then all target circles appear for ordered tapping. Each correct circle earns 15 points and $60.
+- Leaving any game view cancels its active timer, countdown sounds, and pending next-question callbacks.
+- Quiz answers normalize Persian/Arabic letter variants, spacing, punctuation, and common small typing mistakes; accepted aliases are included for selected answers. The question bank now contains 30 questions.

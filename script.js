@@ -58,6 +58,21 @@ let quizTimerStarted = 0;
 let quizTimerFrame = null;
 let quizProcessing = false;
 let quizLastTickAt = 0;
+let reactionAdvanceTimeout = null;
+let guessResultTimeout = null;
+let quizAdvanceTimeout = null;
+let speedGameTimeout = null;
+let speedGameInterval = null;
+let speedGameActive = false;
+let speedGameReady = false;
+let speedGameLevel = "Easy";
+let speedGameRound = 0;
+let speedGameTargetCount = 1;
+let speedGameSequence = [];
+let speedGameInputIndex = 0;
+let speedGameDeadline = 0;
+let speedGameRemainingMs = 1000;
+let speedGameLastFrame = null;
 
 function initAudio() {
   if (!audioContext) {
@@ -278,7 +293,7 @@ function renderPlayerUI() {
     petEmoji.textContent = hasPet ? animalEmojis[player.animal] : "";
     petCompanion.setAttribute("aria-label", hasPet ? `همراه بازیکن: ${{Cat:"گربه",Dog:"سگ",Giraffe:"زرافه",Shark:"کوسه"}[player.animal]}` : "بدون حیوان همراه");
   }
-  const themes = { default:"پیش‌فرض", red:"قرمز و مرجانی", yellow:"زرد و بنفش", white:"سفید و آبی", green:"سبز و سرمه‌ای", gold:"طلایی و زغالی" };
+  const themes = { default:"پیش‌فرض", red:"قرمز و مرجانی", yellow:"زرد و بنفش", white:"سفید و آبی", green:"سبز و سرمه‌ای", gold:"طلایی و زغالی", pistachio:"سبز پسته‌ای و زیتونی" };
   if ($("currentThemeLabel")) $("currentThemeLabel").textContent = `تم فعلی: ${themes[player.theme] || themes.default}`;
   const trackNames = { menu:"پیش‌فرض", Pulse:"Neon Pulse", Orbit:"Pixel Orbit", Glitch:"Midnight Glitch", Ultimate:"Ultimate Edition" };
   if ($("currentTrackLabel")) $("currentTrackLabel").textContent = `موسیقی انتخاب‌شده: ${trackNames[player.selectedTrack] || trackNames.menu}`;
@@ -308,7 +323,8 @@ function applyTheme(theme) {
     yellow:{accent:"#ffd166",accent2:"#b8a1ff",bg:"#171622",panel:"#242235",panel2:"#302d45",glow:"rgba(255,209,102,.18)"},
     white:{accent:"#8ecae6",accent2:"#c5e7ff",bg:"#111a24",panel:"#1b2937",panel2:"#233749",glow:"rgba(142,202,230,.18)"},
     green:{accent:"#8bd3a8",accent2:"#75c9c2",bg:"#101b1b",panel:"#182927",panel2:"#203632",glow:"rgba(139,211,168,.18)"},
-    gold:{accent:"#e7bd65",accent2:"#d9a7a0",bg:"#191713",panel:"#28231c",panel2:"#352d22",glow:"rgba(231,189,101,.18)"}
+    gold:{accent:"#e7bd65",accent2:"#d9a7a0",bg:"#191713",panel:"#28231c",panel2:"#352d22",glow:"rgba(231,189,101,.18)"},
+    pistachio:{accent:"#a8c66c",accent2:"#718238",bg:"#050605",panel:"#11140e",panel2:"#191e14",glow:"rgba(168,198,108,.18)"}
   };
   const palette = palettes[theme] || palettes.default;
   const root = document.documentElement;
@@ -328,7 +344,30 @@ function showToast(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2200);
 }
+function stopSpeedGame() {
+  speedGameActive = false;
+  speedGameReady = false;
+  if (speedGameTimeout !== null) clearTimeout(speedGameTimeout);
+  if (speedGameInterval !== null) cancelAnimationFrame(speedGameInterval);
+  speedGameTimeout = null;
+  speedGameInterval = null;
+  speedGameLastFrame = null;
+}
+function stopAllGameActivity() {
+  stopTimer();
+  stopQuizTimer();
+  stopSpeedGame();
+  if (reactionAdvanceTimeout !== null) clearTimeout(reactionAdvanceTimeout);
+  if (quizAdvanceTimeout !== null) clearTimeout(quizAdvanceTimeout);
+  if (guessResultTimeout !== null) clearTimeout(guessResultTimeout);
+  reactionAdvanceTimeout = null;
+  quizAdvanceTimeout = null;
+  guessResultTimeout = null;
+  reactionProcessing = true;
+  quizProcessing = true;
+}
 function setView(name) {
+  if (name !== "game") stopAllGameActivity();
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   $(name + "View").classList.add("active");
   document.querySelectorAll(".nav-link").forEach(b => b.classList.toggle("active", b.dataset.view === name));
@@ -356,7 +395,9 @@ function renderStats() {
   $("averageGuesses").innerHTML = avg === null ? "—<small> حدس</small>" : `${avg.toFixed(1)}<small> حدس</small>`;
 }
 function showSetup(mode) {
-  stopTimer();
+  stopAllGameActivity();
+  reactionProcessing = false;
+  quizProcessing = false;
   currentMode = mode;
   lastMode = mode;
   $("setupPanel").classList.remove("hidden");
@@ -364,12 +405,12 @@ function showSetup(mode) {
   $("resultPanel").classList.add("hidden");
   $("difficultyOptions").classList.remove("hidden");
   $("operationPicker").classList.toggle("hidden", mode !== "reaction");
-  $("setupTitle").innerHTML = mode === "guess" ? 'عدد پنهان را پیدا کن<span>.</span>' : mode === "quiz" ? 'دانشت را امتحان کن<span>.</span>' : 'سرعت ذهنت چقدر است<span>؟</span>';
-  $("setupDescription").textContent = mode === "guess" ? "سطح دشواری را انتخاب کن و عدد را پیدا کن." : mode === "quiz" ? "یک سطح انتخاب کن و قبل از پایان زمان به سؤال‌ها پاسخ بده." : "یک سطح انتخاب کن، سپس برای شروع زمان‌سنج یک عملگر انتخاب کن.";
-  $("setupHint").textContent = mode === "guess" ? "۵ فرصت داری. هرچه سطح سخت‌تر باشد، بازه اعداد بزرگ‌تر است." : mode === "quiz" ? "هر پاسخ درست ۱۰ امتیاز و ۵۰ دلار دارد. سؤال‌ها در هر دور تکرار نمی‌شوند." : "هر پاسخ درست ۵۰ دلار جایزه دارد. آسان: ۳ ثانیه · متوسط: ۵ ثانیه · سخت: ۸ ثانیه.";
-  $("easyDetail").textContent = mode === "guess" ? "1 – 10" : mode === "quiz" ? "۴ سؤال · ۱۰ ثانیه · ۱۰ امتیاز" : "۵ سؤال · ۱ تا ۱۰ · ۳ ثانیه · ±۵";
-  $("normalDetail").textContent = mode === "guess" ? "1 – 50" : mode === "quiz" ? "۶ سؤال · ۱۰ ثانیه · ۱۰ امتیاز" : "۱۰ سؤال · ۱ تا ۳۵ · ۵ ثانیه · ±۳";
-  $("hardDetail").textContent = mode === "guess" ? "1 – 100" : mode === "quiz" ? "۱۰ سؤال · ۸ ثانیه · ۱۰ امتیاز" : "۱۵ سؤال · ۱ تا ۷۵ · ۸ ثانیه · ±۲";
+  $("setupTitle").innerHTML = mode === "guess" ? 'عدد پنهان را پیدا کن<span>.</span>' : mode === "quiz" ? 'دانشت را امتحان کن<span>.</span>' : mode === "speed" ? 'سریع و دقیق<span>.</span>' : 'سرعت ذهنت چقدر است<span>؟</span>';
+  $("setupDescription").textContent = mode === "guess" ? "سطح دشواری را انتخاب کن و عدد را پیدا کن." : mode === "quiz" ? "یک سطح انتخاب کن و قبل از پایان زمان به سؤال‌ها پاسخ بده." : mode === "speed" ? "دایره‌ها را سریع لمس کن؛ در حالت سخت ترتیبشان را به خاطر بسپار." : "یک سطح انتخاب کن، سپس برای شروع زمان‌سنج یک عملگر انتخاب کن.";
+  $("setupHint").textContent = mode === "guess" ? "۵ فرصت داری. هرچه سطح سخت‌تر باشد، بازه اعداد بزرگ‌تر است." : mode === "quiz" ? "هر پاسخ درست ۱۰ امتیاز و ۵۰ دلار دارد. سؤال‌ها در هر دور تکرار نمی‌شوند." : mode === "speed" ? "آسان و متوسط: فقط ۱ ثانیه فرصت لمس داری. سخت: ترتیب ۲ تا ۱۰ دایره را به خاطر بسپار." : "هر پاسخ درست ۵۰ دلار جایزه دارد. آسان: ۳ ثانیه · متوسط: ۵ ثانیه · سخت: ۸ ثانیه.";
+  $("easyDetail").textContent = mode === "guess" ? "1 – 10" : mode === "quiz" ? "۴ سؤال · ۱۰ ثانیه · ۱۰ امتیاز" : mode === "speed" ? "۱ دایره · ۱ ثانیه" : "۵ سؤال · ۱ تا ۱۰ · ۳ ثانیه · ±۵";
+  $("normalDetail").textContent = mode === "guess" ? "1 – 50" : mode === "quiz" ? "۶ سؤال · ۱۰ ثانیه · ۱۰ امتیاز" : mode === "speed" ? "۱ یا ۲ دایره · ۱ ثانیه" : "۱۰ سؤال · ۱ تا ۳۵ · ۵ ثانیه · ±۳";
+  $("hardDetail").textContent = mode === "guess" ? "1 – 100" : mode === "quiz" ? "۱۰ سؤال · ۸ ثانیه · ۱۰ امتیاز" : mode === "speed" ? "حافظه ترتیبی · ۲ تا ۱۰ دایره" : "۱۵ سؤال · ۱ تا ۷۵ · ۸ ثانیه · ±۲";
   document.querySelectorAll(".difficulty-option").forEach(b => b.classList.remove("selected"));
   document.querySelectorAll("[data-operation]").forEach(b => b.classList.remove("selected"));
   setView("game");
@@ -389,6 +430,7 @@ function beginGuess(level) {
   $("guessGame").classList.remove("hidden");
   $("reactionGame").classList.add("hidden");
   $("quizGame").classList.add("hidden");
+  $("speedGame").classList.add("hidden");
   $("playMode").textContent = "حدس عدد";
   $("playDifficulty").textContent = ({Easy:"آسان",Normal:"متوسط",Hard:"سخت"}[level] || level);
   $("playScore").textContent = stats.score;
@@ -427,7 +469,8 @@ function finishGuess(won) {
   }
   saveStats();
   $("playScore").textContent = stats.score;
-  setTimeout(() => showResult("guess", won), 950);
+  if (guessResultTimeout !== null) clearTimeout(guessResultTimeout);
+  guessResultTimeout = setTimeout(() => { guessResultTimeout = null; if (currentMode === "guess" && $("gameView").classList.contains("active")) showResult("guess", won); }, 950);
 }
 $("guessForm").addEventListener("submit", e => {
   e.preventDefault();
@@ -461,6 +504,7 @@ function beginReaction(level, op) {
   $("guessGame").classList.add("hidden");
   $("reactionGame").classList.remove("hidden");
   $("quizGame").classList.add("hidden");
+  $("speedGame").classList.add("hidden");
   reactionProcessing = false;
   $("playMode").textContent = `سرعت عمل · ${op === "*" ? "ضرب" : op === "/" ? "تقسیم" : op === "+" ? "جمع" : "تفریق"}`;
   $("playDifficulty").textContent = ({Easy:"آسان",Normal:"متوسط",Hard:"سخت"}[level] || level);
@@ -532,7 +576,8 @@ function handleReactionAnswer(value, timedOut = false) {
   }
   saveStats();
   $("playScore").textContent = stats.score;
-  setTimeout(nextQuestion, 650);
+  if (reactionAdvanceTimeout !== null) clearTimeout(reactionAdvanceTimeout);
+  reactionAdvanceTimeout = setTimeout(() => { reactionAdvanceTimeout = null; if (currentMode === "reaction" && speedGameActive === false && $("gameView").classList.contains("active")) nextQuestion(); }, 650);
 }
 $("answerForm").querySelector("button").addEventListener("pointerdown", e => e.preventDefault());
 $("answerForm").addEventListener("submit", e => {
@@ -552,7 +597,27 @@ const QUIZ_QUESTIONS = [
   { question: "کدام ورزش آبی با دو تیم انجام می‌شود؟", answer: "واترپلو" },
   { question: "پایتخت ایران کجاست؟", answer: "تهران" },
   { question: "شرکت اپل متعلق به کدام کشور است؟", answer: "آمریکا" },
-  { question: "چراغ راهنمایی استاندارد چند رنگ دارد؟", answer: "3" }
+  { question: "چراغ راهنمایی استاندارد چند رنگ دارد؟", answer: "3" },
+  { question: "بزرگ‌ترین سیاره منظومه شمسی کدام است؟", answer: "مشتری", aliases: ["سیاره مشتری"] },
+  { question: "نویسنده شاهنامه چه کسی است؟", answer: "فردوسی", aliases: ["ابوالقاسم فردوسی"] },
+  { question: "واحد اندازه‌گیری شدت جریان الکتریکی چیست؟", answer: "آمپر", aliases: ["امپر"] },
+  { question: "کدام فلز در دمای اتاق مایع است؟", answer: "جیوه" },
+  { question: "پایتخت ژاپن کجاست؟", answer: "توکیو", aliases: ["طوکیو"] },
+  { question: "کدام سیاره به سیاره سرخ معروف است؟", answer: "مریخ" },
+  { question: "عدد پی تقریباً چند است؟", answer: "3.14", aliases: ["۳.۱۴", "سه و چهارده صدم"] },
+  { question: "بزرگ‌ترین اقیانوس جهان کدام است؟", answer: "اقیانوس آرام", aliases: ["آرام", "اقیانوس ارام"] },
+  { question: "حاصل ۹ ضربدر ۸ چند می‌شود؟", answer: "72", aliases: ["۷۲"] },
+  { question: "کدام جانور به سلطان جنگل معروف است؟", answer: "شیر" },
+  { question: "کدام گاز برای تنفس انسان ضروری است؟", answer: "اکسیژن", aliases: ["اکسيژن"] },
+  { question: "پایتخت ایتالیا کدام شهر است؟", answer: "رم", aliases: ["رُم"] },
+  { question: "چند قاره در زمین وجود دارد؟", answer: "7", aliases: ["۷", "هفت"] },
+  { question: "سریع‌ترین حیوان خشکی کدام است؟", answer: "یوزپلنگ", aliases: ["چیتا", "یوز"] },
+  { question: "کدام بخش گیاه آب را از خاک جذب می‌کند؟", answer: "ریشه" },
+  { question: "اولین ماه سال میلادی چیست؟", answer: "ژانویه", aliases: ["جنوری"] },
+  { question: "کدام سازه تاریخی در مصر قرار دارد؟", answer: "اهرام مصر", aliases: ["هرم مصر", "اهرام"] },
+  { question: "نام فرایند تبدیل آب به بخار چیست؟", answer: "تبخیر", aliases: ["بخار شدن"] },
+  { question: "کدام ویتامین با نور خورشید در بدن ساخته می‌شود؟", answer: "ویتامین دی", aliases: ["ویتامین d", "دی", "d"] },
+  { question: "بزرگ‌ترین پستاندار جهان چیست؟", answer: "نهنگ آبی", aliases: ["وال آبی"] }
 ];
 function beginQuiz(level) {
   startMusic("game", level);
@@ -572,6 +637,7 @@ function beginQuiz(level) {
   $("playPanel").classList.remove("hidden");
   $("guessGame").classList.add("hidden");
   $("reactionGame").classList.add("hidden");
+  $("speedGame").classList.add("hidden");
   $("quizGame").classList.remove("hidden");
   $("playMode").textContent = "پرسش و پاسخ (آزمایشی)";
   $("playDifficulty").textContent = ({Easy:"آسان",Normal:"متوسط",Hard:"سخت"}[level] || level);
@@ -636,9 +702,28 @@ function handleQuizAnswer(value, timedOut = false) {
   quizProcessing = true;
   stopQuizTimer();
   const current = quizRoundQuestions[quizQuestionIndex - 1];
-  const normalizePersian = text => String(text).trim().toLowerCase().replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/\s+/g, " ");
+  const normalizePersian = text => String(text).toLowerCase()
+    .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 1776))
+    .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 1632))
+    .replace(/[يى]/g, "ی").replace(/ك/g, "ک")
+    .replace(/[اآأإٱ]/g, "ا").replace(/ة/g, "ه")
+    .replace(/[ًٌٍَُِّْـ]/g, "")
+    .replace(/[\s\u200c\-_.،,؛;:!?؟'"()\[\]{}]/g, "");
   const normalized = normalizePersian(value);
-  const correct = !timedOut && normalized === normalizePersian(current.answer);
+  const levenshtein = (a, b) => {
+    const row = Array.from({length:b.length + 1}, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      let prev = row[0]; row[0] = i;
+      for (let j = 1; j <= b.length; j++) {
+        const old = row[j];
+        row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+        prev = old;
+      }
+    }
+    return row[b.length];
+  };
+  const acceptedAnswers = [current.answer, ...(current.aliases || [])].map(normalizePersian);
+  const correct = !timedOut && acceptedAnswers.some(answer => normalized === answer || (Math.min(normalized.length, answer.length) >= 5 && levenshtein(normalized, answer) <= (Math.min(normalized.length, answer.length) >= 9 ? 2 : 1)));
   $("quizForm").querySelector("button").disabled = true;
   if (correct) {
     roundCorrect++;
@@ -658,7 +743,8 @@ function handleQuizAnswer(value, timedOut = false) {
   saveStats();
   $("playScore").textContent = stats.score;
   if (timedOut) soundEffect("quizLose");
-  setTimeout(nextQuizQuestion, 600);
+  if (quizAdvanceTimeout !== null) clearTimeout(quizAdvanceTimeout);
+  quizAdvanceTimeout = setTimeout(() => { quizAdvanceTimeout = null; if (currentMode === "quiz" && $("gameView").classList.contains("active")) nextQuizQuestion(); }, 600);
 }
 $("quizForm").querySelector("button").addEventListener("pointerdown", e => e.preventDefault());
 $("quizForm").addEventListener("submit", e => {
@@ -669,7 +755,140 @@ $("quizForm").addEventListener("submit", e => {
   handleQuizAnswer(raw, false);
 });
 
-function showResult(mode, won) {
+function beginSpeedGame(level) {
+  stopAllGameActivity();
+  reactionProcessing = false; quizProcessing = false;
+  speedGameActive = true;
+  speedGameLevel = level;
+  speedGameRound = 0;
+  speedGameTargetCount = level === "Hard" ? 2 : 1;
+  roundScore = 0; roundCorrect = 0; roundWrong = 0;
+  $("setupPanel").classList.add("hidden");
+  $("playPanel").classList.remove("hidden");
+  $("guessGame").classList.add("hidden");
+  $("reactionGame").classList.add("hidden");
+  $("quizGame").classList.add("hidden");
+  $("speedGame").classList.remove("hidden");
+  $("playMode").textContent = "سریع و دقیق";
+  $("playDifficulty").textContent = ({Easy:"آسان",Normal:"متوسط",Hard:"سخت"}[level]);
+  $("playScore").textContent = stats.score;
+  startMusic("game", level);
+  soundEffect("start");
+  startSpeedRound();
+}
+function speedRandomPositions(count) {
+  const all = Array.from({length:12}, (_, i) => i);
+  for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+  return all.slice(0, count);
+}
+function renderSpeedBoard(visible = []) {
+  const board = $("speedBoard");
+  board.innerHTML = "";
+  for (let i = 0; i < 12; i++) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "speed-dot" + (visible.includes(i) ? " is-visible" : "");
+    button.dataset.position = String(i);
+    button.setAttribute("aria-label", `دایره ${i + 1}`);
+    if (visible.includes(i)) button.textContent = "●";
+    button.addEventListener("click", () => handleSpeedDot(i));
+    board.appendChild(button);
+  }
+}
+function startSpeedRound() {
+  if (!speedGameActive) return;
+  speedGameRound++;
+  speedGameReady = false;
+  speedGameInputIndex = 0;
+  speedGameSequence = speedRandomPositions(speedGameLevel === "Hard" ? speedGameTargetCount : (speedGameLevel === "Normal" && Math.random() < 0.45 ? 2 : 1));
+  $("speedRoundLabel").textContent = speedGameLevel === "Hard" ? `مرحله ${speedGameTargetCount - 1} از ۹` : `مرحله ${speedGameRound} از ۱۰`;
+  $("speedInstruction").textContent = speedGameLevel === "Hard" ? "ترتیب دایره‌ها را به خاطر بسپار..." : "دایره را لمس کن؛ فقط یک ثانیه فرصت داری!";
+  $("speedFeedback").textContent = "آماده باش!";
+  $("speedFeedback").className = "feedback";
+  if (speedGameLevel === "Hard") {
+    $("speedTimerLabel").textContent = "حافظه";
+    $("speedTimerBar").style.width = "100%";
+    renderSpeedBoard([]);
+    let index = 0;
+    const revealNext = () => {
+      if (!speedGameActive) return;
+      if (index >= speedGameSequence.length) {
+        $("speedInstruction").textContent = "یک ثانیه صبر کن...";
+        renderSpeedBoard([]);
+        speedGameTimeout = setTimeout(() => {
+          if (!speedGameActive) return;
+          $("speedInstruction").textContent = "حالا همان ترتیب را لمس کن!";
+          renderSpeedBoard(speedGameSequence);
+          speedGameReady = true;
+        }, 1000);
+        return;
+      }
+      renderSpeedBoard([speedGameSequence[index]]);
+      index++;
+      speedGameTimeout = setTimeout(revealNext, 620);
+    };
+    revealNext();
+  } else {
+    renderSpeedBoard(speedGameSequence);
+    speedGameReady = true;
+    speedGameDeadline = performance.now() + 1000;
+    speedGameRemainingMs = 1000;
+    const tick = now => {
+      if (!speedGameActive) return;
+      const remaining = Math.max(0, speedGameDeadline - now);
+      $("speedTimerBar").style.width = `${remaining / 10}%`;
+      $("speedTimerLabel").textContent = `${(remaining / 1000).toFixed(2)} ثانیه`;
+      if (remaining <= 0) { speedGameInterval = null; finishSpeedRound(false, "زمانت تمام شد!"); return; }
+      speedGameInterval = requestAnimationFrame(tick);
+    };
+    speedGameInterval = requestAnimationFrame(tick);
+  }
+}
+function handleSpeedDot(position) {
+  if (!speedGameActive || !speedGameReady) return;
+  if (speedGameLevel !== "Hard" && performance.now() > speedGameDeadline) return;
+  const expected = speedGameSequence[speedGameInputIndex];
+  if (position !== expected) { finishSpeedRound(false, "دایره اشتباه بود! دوباره تلاش کن."); return; }
+  const reward = speedGameLevel === "Hard" ? 60 : 50;
+  const points = speedGameLevel === "Hard" ? 15 : speedGameLevel === "Normal" ? 10 : 5;
+  roundCorrect++;
+  roundScore += points;
+  stats.wins++;
+  stats.score += points;
+  stats.bestScore = Math.max(stats.bestScore, roundScore);
+  earnMoney(reward);
+  saveStats();
+  $("playScore").textContent = stats.score;
+  soundEffect("correct");
+  speedGameInputIndex++;
+  const dots = [...$("speedBoard").querySelectorAll(".speed-dot")];
+  const clicked = dots.find(dot => Number(dot.dataset.position) === position);
+  if (clicked) { clicked.classList.add("hit"); clicked.disabled = true; }
+  if (speedGameInputIndex >= speedGameSequence.length) {
+    if (speedGameInterval !== null) cancelAnimationFrame(speedGameInterval);
+    speedGameInterval = null;
+    if (speedGameLevel === "Hard" && speedGameTargetCount < 10) {
+      speedGameTargetCount++;
+      saveStats();
+      $("speedFeedback").textContent = `عالی بود! +${points} امتیاز و +$${reward}. مرحله بعد: ${speedGameTargetCount} دایره.`;
+      speedGameTimeout = setTimeout(startSpeedRound, 750);
+    } else if (speedGameLevel !== "Hard" && speedGameRound < 10) {
+      saveStats();
+      $("speedFeedback").textContent = `درست بود! +${points} امتیاز و +$${reward}`;
+      speedGameTimeout = setTimeout(startSpeedRound, 650);
+    } else finishSpeedRound(true, "فوق‌العاده بود! همه مراحل را کامل کردی.");
+  }
+}
+function finishSpeedRound(won, message) {
+  if (!speedGameActive) return;
+  stopSpeedGame();
+  if (!won) { roundWrong++; stats.losses++; soundEffect("wrong"); }
+  saveStats();
+  $("speedFeedback").textContent = message;
+  showResult("speed", won, message);
+}
+
+function showResult(mode, won, message = "") {
   stopTimer();
   stopQuizTimer();
   if (mode !== "quiz") soundEffect("gameover");
@@ -687,15 +906,19 @@ function showResult(mode, won) {
     const pct = Math.round(roundCorrect / questionTotal * 100);
     $("resultTitle").innerHTML = pct >= 80 ? 'ذهنت فوق‌العاده بود<span>!</span>' : pct >= 50 ? 'خوب بازی کردی<span>.</span>' : 'به تلاش ادامه بده<span>.</span>';
     $("resultMessage").textContent = `از ${questionTotal} سؤال، به ${roundCorrect} سؤال درست پاسخ دادی (دقت ${pct}٪). جایزه تو: ${roundCorrect * 50} دلار.`;
+  } else if (mode === "speed") {
+    const pct = roundCorrect ? Math.round(roundCorrect / (roundCorrect + roundWrong) * 100) : 0;
+    $("resultTitle").innerHTML = won ? 'سرعت و دقت بی‌نظیر<span>!</span>' : 'این بار سریع‌تر باش<span>.</span>';
+    $("resultMessage").textContent = `${message || ""} مجموعاً ${roundCorrect} دایره درست لمس کردی و ${roundScore} امتیاز گرفتی.`;
   } else {
     const pct = Math.round(roundCorrect / quizQuestionTotal * 100);
     $("resultTitle").innerHTML = won ? 'استاد پرسش و پاسخ شدی<span>!</span>' : pct >= 50 ? 'خوب بازی کردی<span>.</span>' : 'به یادگیری ادامه بده<span>.</span>';
     $("resultMessage").textContent = `از ${quizQuestionTotal} سؤال، به ${roundCorrect} سؤال درست پاسخ دادی (دقت ${pct}٪). هر پاسخ درست ۱۰ امتیاز و ۵۰ دلار داشت؛ جایزه تو: ${roundCorrect * 50} دلار.`;
   }
-  $("resultMark").textContent = mode === "guess" ? (won ? "✓" : "↻") : mode === "quiz" ? (won ? "✦" : "×") : "ϟ";
+  $("resultMark").textContent = mode === "guess" ? (won ? "✓" : "↻") : mode === "quiz" ? (won ? "✦" : "×") : mode === "speed" ? (won ? "●" : "ϟ") : "ϟ";
   renderHomeStats();
 }
-function returnHome() { stopTimer(); stopQuizTimer(); startMusic("menu"); setView("home"); $("resultPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("setupPanel").classList.remove("hidden"); }
+function returnHome() { stopAllGameActivity(); reactionProcessing = false; quizProcessing = false; startMusic("menu"); setView("home"); $("resultPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("setupPanel").classList.remove("hidden"); }
 document.addEventListener("pointerdown", () => {
   if (!audioContext || !musicTimer) startMusic("menu");
 }, { once: true });
@@ -717,6 +940,7 @@ document.querySelectorAll("[data-difficulty]").forEach(b => b.addEventListener("
     if (confirm("لطفاً عدد را انگلیسی وارد کنید.\n\nبرای شروع بازی تأیید را بزنید.")) beginGuess(difficulty);
   }, 140);
   else if (currentMode === "quiz") setTimeout(() => beginQuiz(difficulty), 140);
+  else if (currentMode === "speed") setTimeout(() => beginSpeedGame(difficulty), 140);
   else {
     $("setupHint").textContent = `حالا یک عملگر انتخاب کن. سطح ${{Easy:"آسان",Normal:"متوسط",Hard:"سخت"}[difficulty]}: برای هر سؤال ${{Easy:3,Normal:5,Hard:8}[difficulty]} ثانیه فرصت داری.`;
   }

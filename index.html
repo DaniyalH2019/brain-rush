@@ -78,7 +78,7 @@
 
         <section class="section-heading">
           <div><div class="eyebrow">چالش خودت را انتخاب کن</div><h2>حالت بازی را انتخاب کن<span>.</span></h2></div>
-          <span class="section-note">01 / 03</span>
+          <span class="section-note">01 / 04</span>
         </section>
         <section class="game-grid">
           <article class="game-card guess-card">
@@ -97,8 +97,16 @@
             <div class="card-meta"><span>◷ سؤال زمان‌دار</span><span>✦ هر پاسخ درست ۵۰ دلار</span></div>
             <button class="card-button" data-start="reaction">بازی سرعت عمل <span>↗</span></button>
           </article>
+          <article class="game-card speed-card">
+            <div class="card-topline"><span class="mode-number">03</span><span class="mode-tag">تمرکز و حافظه</span></div>
+            <div class="game-icon speed-icon">●</div>
+            <h3>سریع و دقیق</h3>
+            <p>دایره‌ها را در یک ثانیه لمس کن؛ در حالت سخت ترتیب آن‌ها را به خاطر بسپار.</p>
+            <div class="card-meta"><span>◷ واکنش یک‌ثانیه‌ای</span><span>✦ تا ۶۰ دلار برای هر لمس</span></div>
+            <button class="card-button" data-start="speed">بازی سریع و دقیق <span>↗</span></button>
+          </article>
           <article class="game-card guess-card">
-            <div class="card-topline"><span class="mode-number">03</span><span class="mode-tag">دانش و سرعت</span></div>
+            <div class="card-topline"><span class="mode-number">04</span><span class="mode-tag">دانش و سرعت</span></div>
             <div class="game-icon guess-icon">?</div>
             <h3>بازی پرسش و پاسخ (آزمایشی)</h3>
             <p>دانشت را امتحان کن. پیش از پایان زمان به هر سؤال پاسخ بده.</p>
@@ -174,6 +182,14 @@
             </form>
             <div class="feedback" id="quizFeedback" aria-live="polite">زمان در حال گذشتن است؛ تمرکز کن!</div>
           </div>
+          <div id="speedGame" class="challenge-box speed-game hidden">
+            <div class="reaction-progress"><span id="speedRoundLabel">مرحله ۱ از ۱۰</span><span id="speedTimerLabel">۱٫۰۰ ثانیه</span></div>
+            <div class="timer-track"><div id="speedTimerBar"></div></div>
+            <div class="challenge-kicker">تمرکز کن و سریع لمس کن</div>
+            <p class="challenge-subtitle" id="speedInstruction">دایره را لمس کن؛ فقط یک ثانیه فرصت داری!</p>
+            <div id="speedBoard" class="speed-board" aria-label="صفحه بازی دایره‌ها"></div>
+            <div class="feedback" id="speedFeedback" aria-live="polite">آماده باش!</div>
+          </div>
         </div>
 
         <div id="resultPanel" class="result-panel hidden">
@@ -193,12 +209,13 @@
       <section id="shopView" class="view">
         <div class="shop-heading"><div class="eyebrow">فروشگاه برین راش</div><h2>بازی را به سبک خودت بساز<span>.</span></h2><p>تم، موسیقی و ظاهر دلخواهت را با پولی که در بازی به دست می‌آوری آزاد کن.</p><div class="shop-balance">موجودی کیف پول <strong>$<span id="shopMoney">100</span></strong></div></div>
         <div class="shop-grid">
-          <article class="shop-card"><div class="shop-card-icon">◐</div><div class="shop-card-kicker">ظاهر بازی</div><h3>تغییر تم</h3><p>پنج ترکیب رنگی هماهنگ برای تغییر حال‌وهوای بازی.</p><div class="shop-options theme-options">
+          <article class="shop-card"><div class="shop-card-icon">◐</div><div class="shop-card-kicker">ظاهر بازی</div><h3>تغییر تم</h3><p>شش ترکیب رنگی هماهنگ برای تغییر حال‌وهوای بازی.</p><div class="shop-options theme-options">
             <button class="shop-option" data-theme-choice="red"><span class="swatch swatch-red"></span><span>قرمز و مرجانی</span><small>$2000</small></button>
             <button class="shop-option" data-theme-choice="yellow"><span class="swatch swatch-yellow"></span><span>زرد و بنفش</span><small>$2000</small></button>
             <button class="shop-option" data-theme-choice="white"><span class="swatch swatch-white"></span><span>سفید و آبی</span><small>$2000</small></button>
             <button class="shop-option" data-theme-choice="green"><span class="swatch swatch-green"></span><span>سبز و سرمه‌ای</span><small>$2000</small></button>
             <button class="shop-option" data-theme-choice="gold"><span class="swatch swatch-gold"></span><span>طلایی و زغالی</span><small>$2000</small></button>
+            <button class="shop-option" data-theme-choice="pistachio"><span class="swatch swatch-pistachio"></span><span>سبز پسته‌ای و زیتونی</span><small>$2000</small></button>
           </div><div class="shop-current" id="currentThemeLabel">تم فعلی: پیش‌فرض</div></article>
           <article class="shop-card"><div class="shop-card-icon">♫</div><div class="shop-card-kicker">موسیقی</div><h3>موزیک ترک‌ها</h3><p>سه قطعه‌ی آرکید و یک موسیقی ویژه برای منو و لحظه‌های بازی.</p><div class="shop-options">
             <button class="shop-option music-option" data-track="Pulse"><span>01 · Neon Pulse</span><small>$1500</small></button>
