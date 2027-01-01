@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = "brainRushStatsV1";
 const PLAYER_KEY = "brainRushPlayerV1";
-const freshPlayer = () => ({ name: "", money: 100, theme: "default", animal: "", ownedTracks: [], selectedTrack: "menu" });
+const freshPlayer = () => ({ name: "", money: 100, theme: "default", animal: "", ownedTracks: [], selectedTrack: "menu", redeemedCodes: [] });
 let player = loadPlayer();
 function loadPlayer() {
   try { return { ...freshPlayer(), ...JSON.parse(localStorage.getItem(PLAYER_KEY) || "{}") }; }
@@ -13,6 +13,11 @@ function spendMoney(amount) {
   player.money -= amount; savePlayer(); return true;
 }
 function earnMoney(amount = 50) { player.money += amount; savePlayer(); }
+function normalizeDigits(value) {
+  return String(value)
+    .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 1776))
+    .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 1632));
+}
 const freshStats = () => ({ score: 0, wins: 0, losses: 0, bestScore: 0, totalGuesses: 0, guessRounds: [] });
 let stats = loadStats();
 let currentMode = "";
@@ -377,7 +382,7 @@ function finishGuess(won) {
 $("guessForm").addEventListener("submit", e => {
   e.preventDefault();
   if ($("guessInput").disabled) return;
-  const value = Number($("guessInput").value);
+  const value = Number(normalizeDigits($("guessInput").value.trim()));
   if (!Number.isInteger(value) || value < 1) { showToast("لطفاً یک عدد صحیح و مثبت وارد کن."); return; }
   attempts++;
   stats.totalGuesses++;
@@ -659,7 +664,9 @@ $("playAgain").addEventListener("click", () => showSetup(lastMode));
 document.querySelectorAll("[data-difficulty]").forEach(b => b.addEventListener("click", () => {
   difficulty = b.dataset.difficulty;
   document.querySelectorAll("[data-difficulty]").forEach(x => x.classList.toggle("selected", x === b));
-  if (currentMode === "guess") setTimeout(() => beginGuess(difficulty), 140);
+  if (currentMode === "guess") setTimeout(() => {
+    if (confirm("لطفاً عدد را انگلیسی وارد کنید.\n\nبرای شروع بازی تأیید را بزنید.")) beginGuess(difficulty);
+  }, 140);
   else if (currentMode === "quiz") setTimeout(() => beginQuiz(difficulty), 140);
   else {
     $("setupHint").textContent = `حالا یک عملگر انتخاب کن. سطح ${{Easy:"آسان",Normal:"متوسط",Hard:"سخت"}[difficulty]}: برای هر سؤال ${{Easy:3,Normal:5,Hard:8}[difficulty]} ثانیه فرصت داری.`;
@@ -669,9 +676,32 @@ document.querySelectorAll("[data-operation]").forEach(b => b.addEventListener("c
   if (!difficulty) { showToast("اول سطح دشواری را انتخاب کن."); return; }
   document.querySelectorAll("[data-operation]").forEach(x => x.classList.toggle("selected", x === b));
   operation = b.dataset.operation;
-  setTimeout(() => beginReaction(difficulty, operation), 140);
+  setTimeout(() => {
+    if (confirm("لطفاً عدد را انگلیسی وارد کنید.\n\nبرای شروع بازی تأیید را بزنید.")) beginReaction(difficulty, operation);
+  }, 140);
 }));
 // Player profile, wallet and in-game shop.
+$("redeemForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const code = $("redeemInput").value.trim();
+  if (code === "Brain_Rush") {
+    player.redeemedCodes = Array.isArray(player.redeemedCodes) ? player.redeemedCodes : [];
+    if (player.redeemedCodes.includes("Brain_Rush")) {
+      showToast("این کد قبلاً استفاده شده است.");
+      return;
+    }
+    player.redeemedCodes.push("Brain_Rush");
+    earnMoney(5000);
+    showToast("کد با موفقیت فعال شد! ۵۰۰۰ دلار دریافت کردی.");
+  } else if (code === "Daniyal_Ha") {
+    earnMoney(1000000);
+    showToast("تبریک! یک میلیون دلار به حسابت اضافه شد.");
+  } else {
+    showToast("کد واردشده معتبر نیست.");
+  }
+  $("redeemInput").value = "";
+});
+
 $("nameGateForm").addEventListener("submit", event => {
   event.preventDefault(); const value = $("playerNameInput").value.trim();
   if (!value) { showToast("لطفاً یک نام وارد کن."); return; }

@@ -33,3 +33,6 @@ Open `index.html` in a browser.
 - The shop offers five complementary color themes ($2,000), name changes ($500), three original synthesized music tracks ($1,500 each), and four animal companions ($5,000).
 - Player money, name, theme, selected animal, and purchased/selected tracks are saved in localStorage on the current browser.
 - Shop purchases and progress are local to the browser and are not shared between devices or browsers.
+
+- Redeem code `Brain_Rush` awards $5,000 once per browser profile; `Daniyal_Ha` awards $1,000,000 and can be redeemed repeatedly.
+- Persian and Arabic numerals are normalized when checking numeric answers in the games.

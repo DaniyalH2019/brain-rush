@@ -145,7 +145,7 @@
             <div class="attempt-row"><span>تلاش‌های تو</span><strong id="attemptCount">0 <small>/ 5</small></strong></div>
             <div class="attempt-dots" id="attemptDots"><i></i><i></i><i></i><i></i><i></i></div>
             <form id="guessForm" class="answer-form">
-              <input id="guessInput" type="number" inputmode="numeric" placeholder="عدد موردنظرت را وارد کن" autocomplete="off" required>
+              <input id="guessInput" type="text" inputmode="numeric" placeholder="عدد موردنظرت را وارد کن" autocomplete="off" required>
               <button class="btn btn-primary" type="submit">حدس بزن <span>→</span></button>
             </form>
             <div class="feedback" id="guessFeedback" aria-live="polite">برای شروع، اولین حدست را وارد کن.</div>
@@ -157,7 +157,7 @@
             <div class="math-question" id="mathQuestion">8 + 4 <span>= ?</span></div>
             <p class="challenge-subtitle" id="reactionSubtitle">قبل از تمام شدن زمان پاسخ بده.</p>
             <form id="answerForm" class="answer-form">
-              <input id="answerInput" type="number" inputmode="numeric" placeholder="پاسخت" autocomplete="off" required>
+              <input id="answerInput" type="text" inputmode="numeric" placeholder="پاسخت" autocomplete="off" required>
               <button class="btn btn-primary" type="submit">ثبت پاسخ <span>→</span></button>
             </form>
             <div class="feedback" id="answerFeedback" aria-live="polite">زمان در حال گذشتن است؛ تمرکز کن!</div>
@@ -206,6 +206,7 @@
             <button class="shop-option music-option" data-track="Glitch"><span>03 · Midnight Glitch</span><small>$1500</small></button>
           </div><div class="shop-current" id="currentTrackLabel">موسیقی انتخاب‌شده: پیش‌فرض</div></article>
           <article class="shop-card"><div class="shop-card-icon">✎</div><div class="shop-card-kicker">شخصی‌سازی</div><h3>تغییر نام</h3><p>اسم بازیکنت را به نام دلخواهت تغییر بده.</p><button class="shop-buy-button" id="shopRename">تغییر نام · $500</button></article>
+          <article class="shop-card redeem-card"><div class="shop-card-icon">⌁</div><div class="shop-card-kicker">جایزه ویژه</div><h3>ردیم کد</h3><p>کد هدیه‌ات را وارد کن و موجودی کیف پولت را افزایش بده.</p><form id="redeemForm" class="redeem-form"><input id="redeemInput" type="text" maxlength="32" placeholder="کد ۱۰ رقمی را وارد کنید" autocomplete="off" spellcheck="false" required><button class="shop-buy-button" type="submit">ثبت کد و دریافت جایزه</button></form></article>
           <article class="shop-card"><div class="shop-card-icon">♞</div><div class="shop-card-kicker">همراه بازی</div><h3>خرید حیوان</h3><p>یک همراه بامزه برای نشان بازیکنت انتخاب کن.</p><div class="shop-options">
             <button class="shop-option animal-option" data-animal="Cat"><span>🐱 گربه</span><small>$5000</small></button>
             <button class="shop-option animal-option" data-animal="Dog"><span>🐶 سگ</span><small>$5000</small></button>

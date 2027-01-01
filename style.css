@@ -59,3 +59,10 @@ h1,h2,h3,.game-card h3,.setup-panel h2,.result-panel h2{letter-spacing:0}
 @keyframes pet-bob{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -7px;rotate:3deg}}
 @keyframes pet-wiggle{0%,100%{transform:rotate(-7deg) scale(1)}25%{transform:rotate(8deg) scale(1.04)}50%{transform:rotate(-3deg) scale(1.02)}75%{transform:rotate(6deg) scale(1.04)}}
 @media(prefers-reduced-motion:reduce){.hero-pet-companion,.hero-pet-companion span{animation:none}}
+
+/* Redeem code card */
+.redeem-form{display:grid;gap:10px;margin-top:16px}
+.redeem-form input{width:100%;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:8px;background:#101927;color:var(--text);font:500 12px var(--font);text-align:center;direction:ltr;outline:none}
+.redeem-form input::placeholder{color:#78869a;opacity:.7;direction:rtl}
+.redeem-form input:focus{border-color:var(--lime)}
+.redeem-form .shop-buy-button{margin-top:0}
