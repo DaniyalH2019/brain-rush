@@ -51,3 +51,8 @@ Open `index.html` in a browser.
 - Hard: remember a sequence that starts at 2 circles and increases by one after each completed round up to 10; the sequence is shown one circle at a time, hidden for one second, then all target circles appear for ordered tapping. Each correct circle earns 15 points and $60.
 - Leaving any game view cancels its active timer, countdown sounds, and pending next-question callbacks.
 - Quiz answers normalize Persian/Arabic letter variants, spacing, punctuation, and common small typing mistakes; accepted aliases are included for selected answers. The question bank now contains 30 questions.
+
+
+### اصلاحات بازی سریع و دقیق
+- در حالت آسان و متوسط، اشتباه یا تمام شدن زمان باعث پایان بازی نمی‌شود؛ دایره اشتباه قرمز می‌شود و دور بعدی اجرا می‌شود تا ۱۰ دور کامل شوند.
+- در حالت سخت، لمس اشتباه با قرمز شدن دایره مشخص می‌شود و همان مرحله با همان تعداد دایره دوباره اجرا می‌شود؛ بازی دیگر با یک اشتباه تمام نمی‌شود.

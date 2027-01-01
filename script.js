@@ -838,7 +838,11 @@ function startSpeedRound() {
       const remaining = Math.max(0, speedGameDeadline - now);
       $("speedTimerBar").style.width = `${remaining / 10}%`;
       $("speedTimerLabel").textContent = `${(remaining / 1000).toFixed(2)} ثانیه`;
-      if (remaining <= 0) { speedGameInterval = null; finishSpeedRound(false, "زمانت تمام شد!"); return; }
+      if (remaining <= 0) {
+        speedGameInterval = null;
+        handleSpeedMistake(null, "زمانت تمام شد!");
+        return;
+      }
       speedGameInterval = requestAnimationFrame(tick);
     };
     speedGameInterval = requestAnimationFrame(tick);
@@ -848,7 +852,10 @@ function handleSpeedDot(position) {
   if (!speedGameActive || !speedGameReady) return;
   if (speedGameLevel !== "Hard" && performance.now() > speedGameDeadline) return;
   const expected = speedGameSequence[speedGameInputIndex];
-  if (position !== expected) { finishSpeedRound(false, "دایره اشتباه بود! دوباره تلاش کن."); return; }
+  if (position !== expected) {
+    handleSpeedMistake(position, "دایره اشتباه بود!");
+    return;
+  }
   const reward = speedGameLevel === "Hard" ? 60 : 50;
   const points = speedGameLevel === "Hard" ? 15 : speedGameLevel === "Normal" ? 10 : 5;
   roundCorrect++;
@@ -879,6 +886,41 @@ function handleSpeedDot(position) {
     } else finishSpeedRound(true, "فوق‌العاده بود! همه مراحل را کامل کردی.");
   }
 }
+function handleSpeedMistake(position, message) {
+  if (!speedGameActive) return;
+  if (speedGameInterval !== null) cancelAnimationFrame(speedGameInterval);
+  speedGameInterval = null;
+  speedGameReady = false;
+  roundWrong++;
+  stats.losses++;
+  soundEffect("wrong");
+  saveStats();
+
+  if (position !== null) {
+    const wrongDot = [...$("speedBoard").querySelectorAll(".speed-dot")]
+      .find(dot => Number(dot.dataset.position) === position);
+    if (wrongDot) wrongDot.classList.add("miss");
+  }
+  $("speedFeedback").textContent = speedGameLevel === "Hard"
+    ? `${message} مرحله را دوباره انجام بده.`
+    : `${message} دور بعدی در حال شروع است.`;
+  $("speedFeedback").className = "feedback bad";
+
+  // Easy/Normal always continue through all 10 rounds. Hard retries the
+  // current sequence length so a mistake does not end the whole game.
+  speedGameTimeout = setTimeout(() => {
+    speedGameTimeout = null;
+    if (!speedGameActive) return;
+    if (speedGameLevel === "Hard") {
+      startSpeedRound();
+    } else if (speedGameRound < 10) {
+      startSpeedRound();
+    } else {
+      finishSpeedRound(true, "بازی تمام شد! ده دور را به پایان رساندی.");
+    }
+  }, 700);
+}
+
 function finishSpeedRound(won, message) {
   if (!speedGameActive) return;
   stopSpeedGame();
