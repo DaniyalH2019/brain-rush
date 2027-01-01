@@ -56,3 +56,8 @@ Open `index.html` in a browser.
 ### اصلاحات بازی سریع و دقیق
 - در حالت آسان و متوسط، اشتباه یا تمام شدن زمان باعث پایان بازی نمی‌شود؛ دایره اشتباه قرمز می‌شود و دور بعدی اجرا می‌شود تا ۱۰ دور کامل شوند.
 - در حالت سخت، لمس اشتباه با قرمز شدن دایره مشخص می‌شود و همان مرحله با همان تعداد دایره دوباره اجرا می‌شود؛ بازی دیگر با یک اشتباه تمام نمی‌شود.
+
+
+### Fast & Accurate – latest scoring and continuation update
+- Hard mode no longer restarts or ends the game after an incorrect circle. Each incorrect selection marks that circle red, deducts 80% of one circle's reward (12 points and $48), and advances to the next sequence position. Correct selections still award 15 points and $60. Completing the sequence advances to the next stage (up to 10 circles).
+- Easy and Normal modes continue to the next round when the one-second timer expires; they do not end the game early. Both modes still run through 10 rounds.

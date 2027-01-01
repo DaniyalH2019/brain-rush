@@ -848,14 +848,66 @@ function startSpeedRound() {
     speedGameInterval = requestAnimationFrame(tick);
   }
 }
+function speedCompleteSequence() {
+  if (speedGameInterval !== null) cancelAnimationFrame(speedGameInterval);
+  speedGameInterval = null;
+  speedGameReady = false;
+
+  if (speedGameLevel === "Hard" && speedGameTargetCount < 10) {
+    speedGameTargetCount++;
+    saveStats();
+    $("speedFeedback").textContent = `مرحله کامل شد! مرحله بعد: ${speedGameTargetCount} دایره.`;
+    speedGameTimeout = setTimeout(startSpeedRound, 750);
+  } else if (speedGameLevel !== "Hard" && speedGameRound < 10) {
+    saveStats();
+    $("speedFeedback").textContent = "این دور تمام شد! دور بعدی در حال شروع است.";
+    speedGameTimeout = setTimeout(startSpeedRound, 650);
+  } else {
+    finishSpeedRound(true, "فوق‌العاده بود! همه مراحل را کامل کردی.");
+  }
+}
+
 function handleSpeedDot(position) {
   if (!speedGameActive || !speedGameReady) return;
   if (speedGameLevel !== "Hard" && performance.now() > speedGameDeadline) return;
+
   const expected = speedGameSequence[speedGameInputIndex];
+  const dots = [...$("speedBoard").querySelectorAll(".speed-dot")];
+  const clicked = dots.find(dot => Number(dot.dataset.position) === position);
+
   if (position !== expected) {
+    if (speedGameLevel === "Hard") {
+      // In Hard mode a mistake consumes only this sequence step. The player
+      // keeps going, and the next expected circle remains available.
+      const penaltyMoney = Math.round(60 * 0.8); // 80% of one circle's $60 reward
+      const penaltyPoints = Math.round(15 * 0.8); // 80% of one circle's 15 points
+      roundWrong++;
+      stats.losses++;
+      roundScore = Math.max(0, roundScore - penaltyPoints);
+      stats.score = Math.max(0, stats.score - penaltyPoints);
+      player.money = Math.max(0, player.money - penaltyMoney);
+      savePlayer();
+      saveStats();
+      if (clicked) {
+        clicked.classList.add("miss");
+        // Keep a circle clickable if it is part of the remaining sequence.
+        clicked.disabled = !speedGameSequence.slice(speedGameInputIndex + 1).includes(position);
+      }
+      soundEffect("wrong");
+      $("playScore").textContent = stats.score;
+      speedGameInputIndex++;
+      $("speedFeedback").textContent = `اشتباه بود! ${penaltyPoints} امتیاز و $${penaltyMoney} کسر شد؛ ادامه بده.`;
+      $("speedFeedback").className = "feedback bad";
+      if (speedGameInputIndex >= speedGameSequence.length) {
+        speedCompleteSequence();
+      }
+      return;
+    }
+
     handleSpeedMistake(position, "دایره اشتباه بود!");
     return;
   }
+
   const reward = speedGameLevel === "Hard" ? 60 : 50;
   const points = speedGameLevel === "Hard" ? 15 : speedGameLevel === "Normal" ? 10 : 5;
   roundCorrect++;
@@ -868,24 +920,20 @@ function handleSpeedDot(position) {
   $("playScore").textContent = stats.score;
   soundEffect("correct");
   speedGameInputIndex++;
-  const dots = [...$("speedBoard").querySelectorAll(".speed-dot")];
-  const clicked = dots.find(dot => Number(dot.dataset.position) === position);
-  if (clicked) { clicked.classList.add("hit"); clicked.disabled = true; }
+  if (clicked) {
+    clicked.classList.remove("miss");
+    clicked.classList.add("hit");
+    clicked.disabled = true;
+  }
+
   if (speedGameInputIndex >= speedGameSequence.length) {
-    if (speedGameInterval !== null) cancelAnimationFrame(speedGameInterval);
-    speedGameInterval = null;
-    if (speedGameLevel === "Hard" && speedGameTargetCount < 10) {
-      speedGameTargetCount++;
-      saveStats();
-      $("speedFeedback").textContent = `عالی بود! +${points} امتیاز و +$${reward}. مرحله بعد: ${speedGameTargetCount} دایره.`;
-      speedGameTimeout = setTimeout(startSpeedRound, 750);
-    } else if (speedGameLevel !== "Hard" && speedGameRound < 10) {
-      saveStats();
-      $("speedFeedback").textContent = `درست بود! +${points} امتیاز و +$${reward}`;
-      speedGameTimeout = setTimeout(startSpeedRound, 650);
-    } else finishSpeedRound(true, "فوق‌العاده بود! همه مراحل را کامل کردی.");
+    speedCompleteSequence();
+  } else {
+    $("speedFeedback").textContent = `درست بود! +${points} امتیاز و +$${reward}. دایره بعدی را انتخاب کن.`;
+    $("speedFeedback").className = "feedback good";
   }
 }
+
 function handleSpeedMistake(position, message) {
   if (!speedGameActive) return;
   if (speedGameInterval !== null) cancelAnimationFrame(speedGameInterval);
@@ -901,23 +949,16 @@ function handleSpeedMistake(position, message) {
       .find(dot => Number(dot.dataset.position) === position);
     if (wrongDot) wrongDot.classList.add("miss");
   }
-  $("speedFeedback").textContent = speedGameLevel === "Hard"
-    ? `${message} مرحله را دوباره انجام بده.`
-    : `${message} دور بعدی در حال شروع است.`;
+  $("speedFeedback").textContent = `${message} دور بعدی در حال شروع است.`;
   $("speedFeedback").className = "feedback bad";
 
-  // Easy/Normal always continue through all 10 rounds. Hard retries the
-  // current sequence length so a mistake does not end the whole game.
+  // Easy and Normal never end early: timeout or a wrong tap advances to
+  // the next round, until all ten rounds have been presented.
   speedGameTimeout = setTimeout(() => {
     speedGameTimeout = null;
     if (!speedGameActive) return;
-    if (speedGameLevel === "Hard") {
-      startSpeedRound();
-    } else if (speedGameRound < 10) {
-      startSpeedRound();
-    } else {
-      finishSpeedRound(true, "بازی تمام شد! ده دور را به پایان رساندی.");
-    }
+    if (speedGameRound < 10) startSpeedRound();
+    else finishSpeedRound(true, "بازی تمام شد! ده دور را به پایان رساندی.");
   }, 700);
 }
 
