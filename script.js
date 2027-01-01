@@ -45,6 +45,9 @@ let musicFilter = null;
 let musicTimer = null;
 let musicStep = 0;
 let musicMode = "";
+let premiumMusicAudio = null;
+let premiumMusicSource = null;
+let premiumMusicGain = null;
 let soundEnabled = true;
 let lastCountdownSecond = null;
 let reactionProcessing = false;
@@ -72,6 +75,16 @@ function initAudio() {
     musicFilter.Q.value = 0.7;
     musicGain.connect(musicFilter);
     musicFilter.connect(masterGain);
+
+    premiumMusicAudio = new Audio("ultimate-edition.mp3");
+    premiumMusicAudio.loop = true;
+    premiumMusicAudio.preload = "auto";
+    premiumMusicAudio.volume = 1;
+    premiumMusicSource = audioContext.createMediaElementSource(premiumMusicAudio);
+    premiumMusicGain = audioContext.createGain();
+    premiumMusicGain.gain.value = 0;
+    premiumMusicSource.connect(premiumMusicGain);
+    premiumMusicGain.connect(masterGain);
   }
   if (audioContext.state === "suspended") audioContext.resume();
 }
@@ -120,6 +133,28 @@ function startMusic(mode, level = "Easy") {
   if (!audioContext || !soundEnabled) return;
   if (audioContext.state === "suspended") audioContext.resume();
 
+  const ownsUltimateEdition = player.ownedTracks.includes("Ultimate");
+  const useUltimateEdition = player.selectedTrack === "Ultimate" && ownsUltimateEdition;
+  if (useUltimateEdition) {
+    const premiumModeId = `premium-${mode}`;
+    const targetVolume = mode === "game" ? 1 : 0.5;
+    if (premiumMusicAudio && !premiumMusicAudio.paused) {
+      if (musicTimer) clearInterval(musicTimer);
+      musicTimer = null;
+      if (musicGain) musicGain.gain.setTargetAtTime(0, audioContext.currentTime, 0.25);
+      musicMode = premiumModeId;
+      premiumMusicGain.gain.setTargetAtTime(targetVolume, audioContext.currentTime, 0.45);
+      return;
+    }
+    stopMusic();
+    musicMode = premiumModeId;
+    premiumMusicAudio.play().catch(() => showToast("برای پخش موسیقی، یک بار دیگر روی صفحه کلیک کن."));
+    premiumMusicGain.gain.cancelScheduledValues(audioContext.currentTime);
+    premiumMusicGain.gain.setTargetAtTime(targetVolume, audioContext.currentTime, 0.45);
+    return;
+  }
+
+  if (premiumMusicAudio && !premiumMusicAudio.paused) premiumMusicAudio.pause();
   // Keep the menu loop running whenever the player is outside an active round.
   const selectedMenuTrack = mode === "menu" ? (player.ownedTracks.includes(player.selectedTrack) ? player.selectedTrack : "menu") : "menu";
   const trackId = mode === "game" ? `game-${level}` : `menu-${selectedMenuTrack}`;
@@ -170,7 +205,7 @@ function startMusic(mode, level = "Easy") {
   musicFilter.frequency.cancelScheduledValues(audioContext.currentTime);
   musicFilter.frequency.setTargetAtTime(track.filter, audioContext.currentTime, 0.18);
   musicGain.gain.cancelScheduledValues(audioContext.currentTime);
-  musicGain.gain.setTargetAtTime(mode === "menu" ? 0.105 : 0.19, audioContext.currentTime, 0.18);
+  musicGain.gain.setTargetAtTime(mode === "menu" ? 0.095 : 0.19, audioContext.currentTime, 0.45);
 
   const playStep = () => {
     if (!soundEnabled || !audioContext) return;
@@ -205,7 +240,8 @@ function stopMusic() {
   if (musicTimer) clearInterval(musicTimer);
   musicTimer = null;
   musicMode = "";
-  if (musicGain && audioContext) musicGain.gain.setTargetAtTime(0, audioContext.currentTime, 0.2);
+  if (musicGain && audioContext) musicGain.gain.setTargetAtTime(0, audioContext.currentTime, 0.25);
+  if (premiumMusicGain && audioContext) premiumMusicGain.gain.setTargetAtTime(0, audioContext.currentTime, 0.25);
 }
 function setSoundEnabled(enabled) {
   soundEnabled = enabled;
@@ -213,9 +249,13 @@ function setSoundEnabled(enabled) {
   button.textContent = enabled ? "♫ صدا روشن" : "♫ صدا خاموش";
   button.setAttribute("aria-pressed", String(enabled));
   button.setAttribute("aria-label", enabled ? "خاموش کردن صدا" : "روشن کردن صدا");
-  if (!enabled) stopMusic();
-  else if (currentMode === "quiz" && !$("playPanel").classList.contains("hidden")) stopMusic();
-  else startMusic(currentMode && !$("playPanel").classList.contains("hidden") ? "game" : "menu", difficulty || "Easy");
+  if (!enabled) {
+    stopMusic();
+    if (premiumMusicAudio) premiumMusicAudio.pause();
+  } else {
+    const roundIsActive = !$("playPanel").classList.contains("hidden") && $("resultPanel").classList.contains("hidden");
+    startMusic(roundIsActive ? "game" : "menu", difficulty || "Easy");
+  }
 }
 
 function loadStats() {
@@ -240,15 +280,23 @@ function renderPlayerUI() {
   }
   const themes = { default:"پیش‌فرض", red:"قرمز و مرجانی", yellow:"زرد و بنفش", white:"سفید و آبی", green:"سبز و سرمه‌ای", gold:"طلایی و زغالی" };
   if ($("currentThemeLabel")) $("currentThemeLabel").textContent = `تم فعلی: ${themes[player.theme] || themes.default}`;
-  const trackNames = { menu:"پیش‌فرض", Pulse:"Neon Pulse", Orbit:"Pixel Orbit", Glitch:"Midnight Glitch" };
+  const trackNames = { menu:"پیش‌فرض", Pulse:"Neon Pulse", Orbit:"Pixel Orbit", Glitch:"Midnight Glitch", Ultimate:"Ultimate Edition" };
   if ($("currentTrackLabel")) $("currentTrackLabel").textContent = `موسیقی انتخاب‌شده: ${trackNames[player.selectedTrack] || trackNames.menu}`;
   if ($("currentAnimalLabel")) $("currentAnimalLabel").textContent = `همراه فعلی: ${{Cat:"گربه",Dog:"سگ",Giraffe:"زرافه",Shark:"کوسه"}[player.animal] || "بدون همراه"}`;
   document.querySelectorAll("[data-track]").forEach(button => {
-    const owned = player.ownedTracks.includes(button.dataset.track);
+    const trackId = button.dataset.track;
+    const owned = player.ownedTracks.includes(trackId);
+    const ultimateLocked = trackId === "Ultimate" && stats.wins <= 70 && !owned;
     button.classList.toggle("owned", owned);
-    button.classList.toggle("selected", player.selectedTrack === button.dataset.track);
+    button.classList.toggle("selected", player.selectedTrack === trackId);
+    button.classList.toggle("locked", ultimateLocked);
+    button.setAttribute("aria-disabled", String(ultimateLocked));
     const price = button.querySelector("small");
-    if (price) price.textContent = owned ? (player.selectedTrack === button.dataset.track ? "در حال پخش" : "خریداری‌شده · انتخاب") : "$1500";
+    if (price) {
+      price.textContent = owned
+        ? (player.selectedTrack === trackId ? "در حال پخش" : "خریداری‌شده · انتخاب")
+        : ultimateLocked ? "🔒 نیاز به ۷۱ برد" : trackId === "Ultimate" ? "$2000" : "$1500";
+    }
   });
   document.querySelectorAll("[data-theme-choice]").forEach(button => button.classList.toggle("selected", player.theme === button.dataset.themeChoice));
   document.querySelectorAll("[data-animal]").forEach(button => button.classList.toggle("selected", player.animal === button.dataset.animal));
@@ -287,6 +335,7 @@ function setView(name) {
   if (name === "stats") renderStats();
   if (name === "home") renderHomeStats();
   if (name === "shop") renderPlayerUI();
+  if (name !== "game") startMusic("menu");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function renderHomeStats() {
@@ -324,6 +373,7 @@ function showSetup(mode) {
   document.querySelectorAll(".difficulty-option").forEach(b => b.classList.remove("selected"));
   document.querySelectorAll("[data-operation]").forEach(b => b.classList.remove("selected"));
   setView("game");
+  startMusic("menu");
 }
 function beginGuess(level) {
   startMusic("game", level);
@@ -505,7 +555,7 @@ const QUIZ_QUESTIONS = [
   { question: "چراغ راهنمایی استاندارد چند رنگ دارد؟", answer: "3" }
 ];
 function beginQuiz(level) {
-  stopMusic(); // Questions Game uses timer and result sounds only; no background music.
+  startMusic("game", level);
   difficulty = level;
   quizQuestionTotal = { Easy: 4, Normal: 6, Hard: 10 }[level];
   timerDuration = level === "Hard" ? 8 : 10;
@@ -652,11 +702,10 @@ document.addEventListener("pointerdown", () => {
 $("soundToggle").addEventListener("click", () => setSoundEnabled(!soundEnabled));
 document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => {
   setView(b.dataset.view);
-  if ($("playPanel").classList.contains("hidden")) startMusic("menu");
 }));
 document.querySelectorAll("[data-start]").forEach(b => b.addEventListener("click", () => showSetup(b.dataset.start)));
 $("startPlaying").addEventListener("click", () => showSetup("guess"));
-$("viewStatsHero").addEventListener("click", () => setView("stats"));
+$("viewStatsHero").addEventListener("click", () => { setView("stats"); startMusic("menu"); });
 $("brandHome").addEventListener("click", e => { e.preventDefault(); returnHome(); });
 $("backHome").addEventListener("click", returnHome);
 $("resultHome").addEventListener("click", returnHome);
@@ -707,7 +756,7 @@ $("nameGateForm").addEventListener("submit", event => {
   if (!value) { showToast("لطفاً یک نام وارد کن."); return; }
   player.name = value; savePlayer(); closeNameGate(); showToast(`خوش اومدی ${value}!`);
 });
-$("editProfileButton").addEventListener("click", () => { setView("shop"); showToast("برای تغییر نام، از بخش فروشگاه اقدام کن."); });
+$("editProfileButton").addEventListener("click", () => { setView("shop"); startMusic("menu"); showToast("برای تغییر نام، از بخش فروشگاه اقدام کن."); });
 $("shopRename").addEventListener("click", () => {
   if (spendMoney(500)) { openNameGate(true); showToast("۵۰۰ دلار پرداخت شد؛ نام جدیدت را وارد کن."); }
 });
@@ -717,8 +766,19 @@ document.querySelectorAll("[data-theme-choice]").forEach(button => button.addEve
 }));
 document.querySelectorAll("[data-track]").forEach(button => button.addEventListener("click", () => {
   const track = button.dataset.track;
-  if (!player.ownedTracks.includes(track)) { if (!spendMoney(1500)) return; player.ownedTracks.push(track); showToast("موزیک ترک خریداری شد!"); }
-  player.selectedTrack = track; savePlayer(); startMusic("menu");
+  if (track === "Ultimate" && stats.wins <= 70 && !player.ownedTracks.includes(track)) {
+    showToast("برای باز شدن Ultimate Edition باید بیشتر از ۷۰ برد داشته باشی.");
+    return;
+  }
+  const price = track === "Ultimate" ? 2000 : 1500;
+  if (!player.ownedTracks.includes(track)) {
+    if (!spendMoney(price)) return;
+    player.ownedTracks.push(track);
+    showToast(track === "Ultimate" ? "Ultimate Edition خریداری شد!" : "موزیک ترک خریداری شد!");
+  }
+  player.selectedTrack = track;
+  savePlayer();
+  startMusic("menu");
 }));
 document.querySelectorAll("[data-animal]").forEach(button => button.addEventListener("click", () => {
   const animal = button.dataset.animal; if (player.animal === animal) { showToast("این حیوان همراه فعلی توست."); return; }

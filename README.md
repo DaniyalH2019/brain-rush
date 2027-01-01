@@ -36,3 +36,10 @@ Open `index.html` in a browser.
 
 - Redeem code `Brain_Rush` awards $5,000 once per browser profile; `Daniyal_Ha` awards $1,000,000 and can be redeemed repeatedly.
 - Persian and Arabic numerals are normalized when checking numeric answers in the games.
+
+
+## Ultimate Edition music
+- The uploaded Ultimate Edition track is included as `ultimate-edition.mp3` and prepared with a short crossfade at the loop point to avoid a hard cut.
+- It unlocks in the shop after more than 70 recorded correct answers/wins (71+), costs $2,000, and remains owned after purchase.
+- When selected, the music plays at 50% volume in Home, Shop, and Statistics, and fades up to full volume during all active game modes.
+- The audio file must stay beside `index.html`, `style.css`, and `script.js` when publishing.
