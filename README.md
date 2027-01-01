@@ -25,3 +25,11 @@ Open `index.html` in a browser.
 - Division questions are generated with whole-number answers.
 
 - Synthesized menu and gameplay background music, with correct, incorrect, countdown, game-start, and round-end sound effects. Sound can be toggled in the header. Audio starts after the first user interaction because browsers restrict autoplay.
+
+
+## Player profile and shop
+- The player enters a display name after the intro loader; the name is saved in browser localStorage.
+- New players start with $100. A correct Number Guess round awards $50, and each correct Reaction Game or Quiz answer awards $50.
+- The shop offers five complementary color themes ($2,000), name changes ($500), three original synthesized music tracks ($1,500 each), and four animal companions ($5,000).
+- Player money, name, theme, selected animal, and purchased/selected tracks are saved in localStorage on the current browser.
+- Shop purchases and progress are local to the browser and are not shared between devices or browsers.

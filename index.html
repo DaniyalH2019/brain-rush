@@ -18,6 +18,14 @@
       <div class="intro-loader-track" aria-hidden="true"><span id="loaderProgress"></span></div>
     </div>
   </div>
+  <div id="nameGate" class="name-gate hidden" role="dialog" aria-modal="true" aria-labelledby="nameGateTitle">
+    <form id="nameGateForm" class="name-gate-card">
+      <div class="name-gate-mark">✳</div><div class="eyebrow">خوش آمدی به برین راش</div>
+      <h2 id="nameGateTitle">اسمت چیه؟</h2><p>برای شروع بازی، یک نام برای بازیکنت انتخاب کن.</p>
+      <input id="playerNameInput" type="text" maxlength="18" placeholder="نام بازیکن" autocomplete="nickname" required>
+      <button class="btn btn-primary" type="submit">ورود به بازی <span>↗</span></button>
+    </form>
+  </div>
   <div class="ambient ambient-one"></div>
   <div class="ambient ambient-two"></div>
   <div class="app-shell">
@@ -29,15 +37,18 @@
       <nav class="top-nav" aria-label="ناوبری اصلی">
         <button class="nav-link active" data-view="home">خانه</button>
         <button class="nav-link" data-view="stats">آمار</button>
+        <button class="nav-link" data-view="shop">فروشگاه</button>
       </nav>
       <div class="top-right">
-        <span class="status-dot"></span><span class="status-label">آماده بازی</span>
+        <span class="status-dot"></span><span class="status-label" id="playerGreeting">آماده بازی</span>
+        <span class="wallet-pill">$<strong id="headerMoney">100</strong></span>
         <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="خاموش کردن صدا">♫ صدا روشن</button>
       </div>
     </header>
 
     <main>
       <section id="homeView" class="view active">
+        <div class="player-strip"><span class="player-avatar" id="playerAnimalBadge">✦</span><span>بازیکن: <strong id="homePlayerName">بازیکن</strong></span><span class="player-money">موجودی: <strong>$<span id="homeMoney">100</span></strong></span><button id="editProfileButton" type="button">ویرایش نام</button></div>
         <section class="hero">
           <div class="hero-copy">
             <div class="eyebrow"><span class="eyebrow-line"></span> ذهن تو، سرعت تو، بازی تو</div>
@@ -82,7 +93,7 @@
             <div class="game-icon reaction-icon">ϟ</div>
             <h3>بازی سرعت عمل</h3>
             <p>با زمان رقابت کن. محاسبات سریع را حل کن و سرعت ذهنت را نشان بده.</p>
-            <div class="card-meta"><span>◷ سؤال زمان‌دار</span><span>✦ هر پاسخ ۲ امتیاز</span></div>
+            <div class="card-meta"><span>◷ سؤال زمان‌دار</span><span>✦ هر پاسخ درست ۵۰ دلار</span></div>
             <button class="card-button" data-start="reaction">بازی سرعت عمل <span>↗</span></button>
           </article>
           <article class="game-card guess-card">
@@ -90,7 +101,7 @@
             <div class="game-icon guess-icon">?</div>
             <h3>بازی پرسش و پاسخ (آزمایشی)</h3>
             <p>دانشت را امتحان کن. پیش از پایان زمان به هر سؤال پاسخ بده.</p>
-            <div class="card-meta"><span>◷ سؤال زمان‌دار</span><span>✦ هر پاسخ ۱۰ امتیاز</span></div>
+            <div class="card-meta"><span>◷ سؤال زمان‌دار</span><span>✦ هر پاسخ درست ۵۰ دلار</span></div>
             <button class="card-button" data-start="quiz">بازی پرسش و پاسخ <span>↗</span></button>
           </article>
         </section>
@@ -175,6 +186,31 @@
             <div><small>نادرست</small><strong id="roundWrong">0</strong></div>
           </div>
           <div class="result-actions"><button class="btn btn-primary" id="playAgain">بازی دوباره <span>↻</span></button><button class="btn btn-ghost" id="resultHome">بازگشت به خانه <span>→</span></button></div>
+        </div>
+      </section>
+
+      <section id="shopView" class="view">
+        <div class="shop-heading"><div class="eyebrow">فروشگاه برین راش</div><h2>بازی را به سبک خودت بساز<span>.</span></h2><p>تم، موسیقی و ظاهر دلخواهت را با پولی که در بازی به دست می‌آوری آزاد کن.</p><div class="shop-balance">موجودی کیف پول <strong>$<span id="shopMoney">100</span></strong></div></div>
+        <div class="shop-grid">
+          <article class="shop-card"><div class="shop-card-icon">◐</div><div class="shop-card-kicker">ظاهر بازی</div><h3>تغییر تم</h3><p>پنج ترکیب رنگی هماهنگ برای تغییر حال‌وهوای بازی.</p><div class="shop-options theme-options">
+            <button class="shop-option" data-theme-choice="red"><span class="swatch swatch-red"></span><span>قرمز و مرجانی</span><small>$2000</small></button>
+            <button class="shop-option" data-theme-choice="yellow"><span class="swatch swatch-yellow"></span><span>زرد و بنفش</span><small>$2000</small></button>
+            <button class="shop-option" data-theme-choice="white"><span class="swatch swatch-white"></span><span>سفید و آبی</span><small>$2000</small></button>
+            <button class="shop-option" data-theme-choice="green"><span class="swatch swatch-green"></span><span>سبز و سرمه‌ای</span><small>$2000</small></button>
+            <button class="shop-option" data-theme-choice="gold"><span class="swatch swatch-gold"></span><span>طلایی و زغالی</span><small>$2000</small></button>
+          </div><div class="shop-current" id="currentThemeLabel">تم فعلی: پیش‌فرض</div></article>
+          <article class="shop-card"><div class="shop-card-icon">♫</div><div class="shop-card-kicker">موسیقی</div><h3>موزیک ترک‌ها</h3><p>سه قطعه‌ی آرکید جدید و اختصاصی برای منوی بازی.</p><div class="shop-options">
+            <button class="shop-option music-option" data-track="Pulse"><span>01 · Neon Pulse</span><small>$1500</small></button>
+            <button class="shop-option music-option" data-track="Orbit"><span>02 · Pixel Orbit</span><small>$1500</small></button>
+            <button class="shop-option music-option" data-track="Glitch"><span>03 · Midnight Glitch</span><small>$1500</small></button>
+          </div><div class="shop-current" id="currentTrackLabel">موسیقی انتخاب‌شده: پیش‌فرض</div></article>
+          <article class="shop-card"><div class="shop-card-icon">✎</div><div class="shop-card-kicker">شخصی‌سازی</div><h3>تغییر نام</h3><p>اسم بازیکنت را به نام دلخواهت تغییر بده.</p><button class="shop-buy-button" id="shopRename">تغییر نام · $500</button></article>
+          <article class="shop-card"><div class="shop-card-icon">♞</div><div class="shop-card-kicker">همراه بازی</div><h3>خرید حیوان</h3><p>یک همراه بامزه برای نشان بازیکنت انتخاب کن.</p><div class="shop-options">
+            <button class="shop-option animal-option" data-animal="Cat"><span>🐱 گربه</span><small>$5000</small></button>
+            <button class="shop-option animal-option" data-animal="Dog"><span>🐶 سگ</span><small>$5000</small></button>
+            <button class="shop-option animal-option" data-animal="Giraffe"><span>🦒 زرافه</span><small>$5000</small></button>
+            <button class="shop-option animal-option" data-animal="Shark"><span>🦈 کوسه</span><small>$5000</small></button>
+          </div><div class="shop-current" id="currentAnimalLabel">همراه فعلی: بدون همراه</div></article>
         </div>
       </section>
 

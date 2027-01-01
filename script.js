@@ -1,5 +1,18 @@
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = "brainRushStatsV1";
+const PLAYER_KEY = "brainRushPlayerV1";
+const freshPlayer = () => ({ name: "", money: 100, theme: "default", animal: "", ownedTracks: [], selectedTrack: "menu" });
+let player = loadPlayer();
+function loadPlayer() {
+  try { return { ...freshPlayer(), ...JSON.parse(localStorage.getItem(PLAYER_KEY) || "{}") }; }
+  catch { return freshPlayer(); }
+}
+function savePlayer() { localStorage.setItem(PLAYER_KEY, JSON.stringify(player)); renderPlayerUI(); }
+function spendMoney(amount) {
+  if (player.money < amount) { showToast("موجودی کافی نیست. با پاسخ درست پول جمع کن!"); return false; }
+  player.money -= amount; savePlayer(); return true;
+}
+function earnMoney(amount = 50) { player.money += amount; savePlayer(); }
 const freshStats = () => ({ score: 0, wins: 0, losses: 0, bestScore: 0, totalGuesses: 0, guessRounds: [] });
 let stats = loadStats();
 let currentMode = "";
@@ -103,7 +116,8 @@ function startMusic(mode, level = "Easy") {
   if (audioContext.state === "suspended") audioContext.resume();
 
   // Keep the menu loop running whenever the player is outside an active round.
-  const trackId = mode === "game" ? `game-${level}` : "menu";
+  const selectedMenuTrack = mode === "menu" ? (player.ownedTracks.includes(player.selectedTrack) ? player.selectedTrack : "menu") : "menu";
+  const trackId = mode === "game" ? `game-${level}` : `menu-${selectedMenuTrack}`;
   if (musicMode === trackId && musicTimer) return;
 
   stopMusic();
@@ -141,10 +155,13 @@ function startMusic(mode, level = "Easy") {
       bass: [82.41, 82.41, 98, 98, 73.42, 73.42, 110, 110],
       volume: 0.15, filter: 6200, wave: "sawtooth", bassWave: "sawtooth",
       beat: 1
-    }
+    },
+    Pulse: { tempo: 145, melody: [783.99, 987.77, 1174.66, 987.77, 880, 1046.5, 1318.51, 1046.5, 783.99, 880, 1046.5, 1318.51], bass: [98,98,146.83,146.83,110,110,164.81,164.81], volume:0.115, filter:4700, wave:"triangle", bassWave:"sine", beat:2 },
+    Orbit: { tempo: 205, melody: [523.25,659.25,783.99,1046.5,783.99,659.25,587.33,698.46,880,1174.66,880,698.46], bass:[130.81,130.81,98,98,146.83,146.83,110,110], volume:0.105, filter:3400, wave:"sine", bassWave:"triangle", beat:3 },
+    Glitch: { tempo: 115, melody: [932.33,739.99,1108.73,830.61,1244.51,987.77,830.61,1318.51,1046.5,783.99,1174.66,880], bass:[73.42,73.42,98,98,65.41,65.41,110,110], volume:0.12, filter:5600, wave:"sawtooth", bassWave:"square", beat:1 }
   };
 
-  const track = mode === "menu" ? tracks.menu : tracks[level] || tracks.Easy;
+  const track = mode === "menu" ? (tracks[selectedMenuTrack] || tracks.menu) : tracks[level] || tracks.Easy;
   musicFilter.frequency.cancelScheduledValues(audioContext.currentTime);
   musicFilter.frequency.setTargetAtTime(track.filter, audioContext.currentTime, 0.18);
   musicGain.gain.cancelScheduledValues(audioContext.currentTime);
@@ -201,6 +218,48 @@ function loadStats() {
   catch { return freshStats(); }
 }
 function saveStats() { localStorage.setItem(STORE_KEY, JSON.stringify(stats)); }
+function renderPlayerUI() {
+  const name = player.name || "بازیکن";
+  ["headerMoney", "homeMoney", "shopMoney"].forEach(id => { if ($(id)) $(id).textContent = player.money; });
+  if ($("homePlayerName")) $("homePlayerName").textContent = name;
+  if ($("playerGreeting")) $("playerGreeting").textContent = name;
+  if ($("playerAnimalBadge")) $("playerAnimalBadge").textContent = ({ Cat:"🐱", Dog:"🐶", Giraffe:"🦒", Shark:"🦈" }[player.animal] || "✦");
+  const themes = { default:"پیش‌فرض", red:"قرمز و مرجانی", yellow:"زرد و بنفش", white:"سفید و آبی", green:"سبز و سرمه‌ای", gold:"طلایی و زغالی" };
+  if ($("currentThemeLabel")) $("currentThemeLabel").textContent = `تم فعلی: ${themes[player.theme] || themes.default}`;
+  const trackNames = { menu:"پیش‌فرض", Pulse:"Neon Pulse", Orbit:"Pixel Orbit", Glitch:"Midnight Glitch" };
+  if ($("currentTrackLabel")) $("currentTrackLabel").textContent = `موسیقی انتخاب‌شده: ${trackNames[player.selectedTrack] || trackNames.menu}`;
+  if ($("currentAnimalLabel")) $("currentAnimalLabel").textContent = `همراه فعلی: ${{Cat:"گربه",Dog:"سگ",Giraffe:"زرافه",Shark:"کوسه"}[player.animal] || "بدون همراه"}`;
+  document.querySelectorAll("[data-track]").forEach(button => {
+    const owned = player.ownedTracks.includes(button.dataset.track);
+    button.classList.toggle("owned", owned);
+    button.classList.toggle("selected", player.selectedTrack === button.dataset.track);
+    const price = button.querySelector("small");
+    if (price) price.textContent = owned ? (player.selectedTrack === button.dataset.track ? "در حال پخش" : "خریداری‌شده · انتخاب") : "$1500";
+  });
+  document.querySelectorAll("[data-theme-choice]").forEach(button => button.classList.toggle("selected", player.theme === button.dataset.themeChoice));
+  document.querySelectorAll("[data-animal]").forEach(button => button.classList.toggle("selected", player.animal === button.dataset.animal));
+}
+function applyTheme(theme) {
+  const palettes = {
+    default:{accent:"#c8f169",accent2:"#6de0d1",bg:"#101522",panel:"#171f2e",panel2:"#1b2637",glow:"rgba(200,241,105,.18)"},
+    red:{accent:"#ff6b6b",accent2:"#ffb38a",bg:"#17131a",panel:"#251b25",panel2:"#30212d",glow:"rgba(255,107,107,.18)"},
+    yellow:{accent:"#ffd166",accent2:"#b8a1ff",bg:"#171622",panel:"#242235",panel2:"#302d45",glow:"rgba(255,209,102,.18)"},
+    white:{accent:"#8ecae6",accent2:"#c5e7ff",bg:"#111a24",panel:"#1b2937",panel2:"#233749",glow:"rgba(142,202,230,.18)"},
+    green:{accent:"#8bd3a8",accent2:"#75c9c2",bg:"#101b1b",panel:"#182927",panel2:"#203632",glow:"rgba(139,211,168,.18)"},
+    gold:{accent:"#e7bd65",accent2:"#d9a7a0",bg:"#191713",panel:"#28231c",panel2:"#352d22",glow:"rgba(231,189,101,.18)"}
+  };
+  const palette = palettes[theme] || palettes.default;
+  const root = document.documentElement;
+  root.style.setProperty("--lime", palette.accent); root.style.setProperty("--cyan", palette.accent2);
+  root.style.setProperty("--bg", palette.bg); root.style.setProperty("--panel", palette.panel); root.style.setProperty("--panel2", palette.panel2);
+  root.style.setProperty("--theme-glow", palette.glow); document.body.dataset.theme = theme;
+}
+function openNameGate(edit = false) {
+  $("nameGate").classList.remove("hidden"); $("playerNameInput").value = edit ? player.name : "";
+  $("nameGateTitle").textContent = edit ? "نام جدیدت چیه؟" : "اسمت چیه؟"; $("nameGateForm").dataset.edit = edit ? "true" : "false";
+  setTimeout(() => $("playerNameInput").focus(), 60);
+}
+function closeNameGate() { $("nameGate").classList.add("hidden"); }
 function showToast(message) {
   $("toast").textContent = message;
   $("toast").classList.add("show");
@@ -213,6 +272,7 @@ function setView(name) {
   document.querySelectorAll(".nav-link").forEach(b => b.classList.toggle("active", b.dataset.view === name));
   if (name === "stats") renderStats();
   if (name === "home") renderHomeStats();
+  if (name === "shop") renderPlayerUI();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function renderHomeStats() {
@@ -243,7 +303,7 @@ function showSetup(mode) {
   $("operationPicker").classList.toggle("hidden", mode !== "reaction");
   $("setupTitle").innerHTML = mode === "guess" ? 'عدد پنهان را پیدا کن<span>.</span>' : mode === "quiz" ? 'دانشت را امتحان کن<span>.</span>' : 'سرعت ذهنت چقدر است<span>؟</span>';
   $("setupDescription").textContent = mode === "guess" ? "سطح دشواری را انتخاب کن و عدد را پیدا کن." : mode === "quiz" ? "یک سطح انتخاب کن و قبل از پایان زمان به سؤال‌ها پاسخ بده." : "یک سطح انتخاب کن، سپس برای شروع زمان‌سنج یک عملگر انتخاب کن.";
-  $("setupHint").textContent = mode === "guess" ? "۵ فرصت داری. هرچه سطح سخت‌تر باشد، بازه اعداد بزرگ‌تر است." : mode === "quiz" ? "هر پاسخ درست ۱۰ امتیاز دارد. سؤال‌ها در هر دور تکرار نمی‌شوند." : "آسان: ۳ ثانیه · متوسط: ۵ ثانیه · سخت: ۸ ثانیه برای هر سؤال.";
+  $("setupHint").textContent = mode === "guess" ? "۵ فرصت داری. هرچه سطح سخت‌تر باشد، بازه اعداد بزرگ‌تر است." : mode === "quiz" ? "هر پاسخ درست ۱۰ امتیاز و ۵۰ دلار دارد. سؤال‌ها در هر دور تکرار نمی‌شوند." : "هر پاسخ درست ۵۰ دلار جایزه دارد. آسان: ۳ ثانیه · متوسط: ۵ ثانیه · سخت: ۸ ثانیه.";
   $("easyDetail").textContent = mode === "guess" ? "1 – 10" : mode === "quiz" ? "۴ سؤال · ۱۰ ثانیه · ۱۰ امتیاز" : "۵ سؤال · ۱ تا ۱۰ · ۳ ثانیه · ±۵";
   $("normalDetail").textContent = mode === "guess" ? "1 – 50" : mode === "quiz" ? "۶ سؤال · ۱۰ ثانیه · ۱۰ امتیاز" : "۱۰ سؤال · ۱ تا ۳۵ · ۵ ثانیه · ±۳";
   $("hardDetail").textContent = mode === "guess" ? "1 – 100" : mode === "quiz" ? "۱۰ سؤال · ۸ ثانیه · ۱۰ امتیاز" : "۱۵ سؤال · ۱ تا ۷۵ · ۸ ثانیه · ±۲";
@@ -288,9 +348,10 @@ function finishGuess(won) {
     roundCorrect = 1;
     stats.wins++;
     stats.score += points;
+    earnMoney(50);
     stats.bestScore = Math.max(stats.bestScore, points);
     stats.guessRounds.push(attempts);
-    $("guessFeedback").textContent = `آفرین! عدد را با ${attempts} حدس پیدا کردی. +${points} امتیاز`;
+    $("guessFeedback").textContent = `آفرین! عدد را با ${attempts} حدس پیدا کردی. +${points} امتیاز و +۵۰ دلار`;
     $("guessFeedback").className = "feedback good";
   } else {
     soundEffect("wrong");
@@ -358,7 +419,7 @@ function nextQuestion() {
   const symbol = operation === "*" ? "×" : operation === "/" ? "÷" : operation;
   $("mathQuestion").innerHTML = `${a} ${symbol} ${b} <span>= ?</span>`;
   $("questionProgress").textContent = `سؤال ${String(questionIndex).padStart(2,"0")} از ${String(questionTotal).padStart(2,"0")}`;
-  $("reactionSubtitle").textContent = `مهلت: ${timerDuration} ثانیه · محدوده خطا: ±${{Easy:5,Normal:3,Hard:2}[difficulty]}`;
+  $("reactionSubtitle").textContent = `جایزه پاسخ درست: ۵۰ دلار · مهلت: ${timerDuration} ثانیه · محدوده خطا: ±${{Easy:5,Normal:3,Hard:2}[difficulty]}`;
   $("answerFeedback").textContent = "زمان در حال گذشتن است؛ تمرکز کن!";
   $("answerFeedback").className = "feedback";
   $("answerInput").value = "";
@@ -396,7 +457,7 @@ function handleReactionAnswer(value, timedOut = false) {
   const correct = !timedOut && Math.abs(value - currentResult) <= tolerance;
   if (correct) {
     soundEffect("correct");
-    roundCorrect++; roundScore += 2; stats.wins++; stats.score += 2;
+    roundCorrect++; roundScore += 2; stats.wins++; stats.score += 2; earnMoney(50);
     $("answerFeedback").textContent = `درست بود! پاسخ: ${currentResult}. +۲ امتیاز`;
     $("answerFeedback").className = "feedback good";
   } else {
@@ -520,8 +581,9 @@ function handleQuizAnswer(value, timedOut = false) {
     roundScore += 10;
     stats.wins++;
     stats.score += 10;
+    earnMoney(50);
     stats.bestScore = Math.max(stats.bestScore, roundScore);
-    $("quizFeedback").textContent = `درست بود! +۱۰ امتیاز`;
+    $("quizFeedback").textContent = `درست بود! +۱۰ امتیاز و +۵۰ دلار`;
     $("quizFeedback").className = "feedback good";
   } else {
     roundWrong++;
@@ -556,15 +618,15 @@ function showResult(mode, won) {
   $("roundWrong").textContent = roundWrong;
   if (mode === "guess") {
     $("resultTitle").innerHTML = won ? 'عدد پیدا شد<span>!</span>' : 'به تمرین ادامه بده<span>.</span>';
-    $("resultMessage").textContent = won ? `عدد پنهان را در ${attempts} تلاش پیدا کردی. تمرکز عالی!` : `عدد پنهان ${secretNumber} بود. هر دور فرصتی برای پیشرفت است.`;
+    $("resultMessage").textContent = won ? `عدد پنهان را در ${attempts} تلاش پیدا کردی. تمرکز عالی! ۵۰ دلار جایزه گرفتی.` : `عدد پنهان ${secretNumber} بود. هر دور فرصتی برای پیشرفت است.`;
   } else if (mode === "reaction") {
     const pct = Math.round(roundCorrect / questionTotal * 100);
     $("resultTitle").innerHTML = pct >= 80 ? 'ذهنت فوق‌العاده بود<span>!</span>' : pct >= 50 ? 'خوب بازی کردی<span>.</span>' : 'به تلاش ادامه بده<span>.</span>';
-    $("resultMessage").textContent = `از ${questionTotal} سؤال، به ${roundCorrect} سؤال درست پاسخ دادی (دقت ${pct}٪).`;
+    $("resultMessage").textContent = `از ${questionTotal} سؤال، به ${roundCorrect} سؤال درست پاسخ دادی (دقت ${pct}٪). جایزه تو: ${roundCorrect * 50} دلار.`;
   } else {
     const pct = Math.round(roundCorrect / quizQuestionTotal * 100);
     $("resultTitle").innerHTML = won ? 'استاد پرسش و پاسخ شدی<span>!</span>' : pct >= 50 ? 'خوب بازی کردی<span>.</span>' : 'به یادگیری ادامه بده<span>.</span>';
-    $("resultMessage").textContent = `از ${quizQuestionTotal} سؤال، به ${roundCorrect} سؤال درست پاسخ دادی (دقت ${pct}٪). هر پاسخ درست ۱۰ امتیاز داشت.`;
+    $("resultMessage").textContent = `از ${quizQuestionTotal} سؤال، به ${roundCorrect} سؤال درست پاسخ دادی (دقت ${pct}٪). هر پاسخ درست ۱۰ امتیاز و ۵۰ دلار داشت؛ جایزه تو: ${roundCorrect * 50} دلار.`;
   }
   $("resultMark").textContent = mode === "guess" ? (won ? "✓" : "↻") : mode === "quiz" ? (won ? "✦" : "×") : "ϟ";
   renderHomeStats();
@@ -600,11 +662,37 @@ document.querySelectorAll("[data-operation]").forEach(b => b.addEventListener("c
   operation = b.dataset.operation;
   setTimeout(() => beginReaction(difficulty, operation), 140);
 }));
+// Player profile, wallet and in-game shop.
+$("nameGateForm").addEventListener("submit", event => {
+  event.preventDefault(); const value = $("playerNameInput").value.trim();
+  if (!value) { showToast("لطفاً یک نام وارد کن."); return; }
+  player.name = value; savePlayer(); closeNameGate(); showToast(`خوش اومدی ${value}!`);
+});
+$("editProfileButton").addEventListener("click", () => { setView("shop"); showToast("برای تغییر نام، از بخش فروشگاه اقدام کن."); });
+$("shopRename").addEventListener("click", () => {
+  if (spendMoney(500)) { openNameGate(true); showToast("۵۰۰ دلار پرداخت شد؛ نام جدیدت را وارد کن."); }
+});
+document.querySelectorAll("[data-theme-choice]").forEach(button => button.addEventListener("click", () => {
+  const theme = button.dataset.themeChoice; if (player.theme === theme) { showToast("این تم از قبل فعال است."); return; }
+  if (!spendMoney(2000)) return; player.theme = theme; savePlayer(); applyTheme(theme); showToast("تم جدید با موفقیت فعال شد.");
+}));
+document.querySelectorAll("[data-track]").forEach(button => button.addEventListener("click", () => {
+  const track = button.dataset.track;
+  if (!player.ownedTracks.includes(track)) { if (!spendMoney(1500)) return; player.ownedTracks.push(track); showToast("موزیک ترک خریداری شد!"); }
+  player.selectedTrack = track; savePlayer(); startMusic("menu");
+}));
+document.querySelectorAll("[data-animal]").forEach(button => button.addEventListener("click", () => {
+  const animal = button.dataset.animal; if (player.animal === animal) { showToast("این حیوان همراه فعلی توست."); return; }
+  if (!spendMoney(5000)) return; player.animal = animal; savePlayer(); showToast("حیوان جدید به پروفایلت اضافه شد.");
+}));
+
 $("resetStats").addEventListener("click", () => {
   if (!confirm("تمام آمار برین راش پاک شود؟ این کار قابل بازگشت نیست.")) return;
   stats = freshStats(); saveStats(); renderStats(); renderHomeStats(); showToast("آمار با موفقیت پاک شد.");
 });
 renderHomeStats();
+applyTheme(player.theme);
+renderPlayerUI();
 
 // Intro loader: type the game title slowly, then the creator credit quickly.
 (async function runIntroLoader() {
@@ -632,5 +720,5 @@ renderHomeStats();
   progress.style.width = "100%";
   await new Promise(resolve => window.setTimeout(resolve, 650));
   overlay.classList.add("is-leaving");
-  window.setTimeout(() => overlay.remove(), 700);
+  window.setTimeout(() => { overlay.remove(); if (!player.name) openNameGate(false); }, 700);
 })();
